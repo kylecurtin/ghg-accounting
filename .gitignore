@@ -1,0 +1,14 @@
+.DS_Store
+*.swp
+*.swo
+node_modules/
+.idea/
+.vscode/
+.claude/
+*.log
+
+# Local-only artifacts (generated reports, screenshots, scratch files)
+GHG Accounting Demo Report.html
+GHG Accounting Report V*.png
+*.demo.html
+scratch/

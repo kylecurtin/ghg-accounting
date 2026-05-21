@@ -1,0 +1,2843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Carbon Ledger — A GHG Protocol Accounting Instrument</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..900,0..100;1,9..144,300..900,0..100&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* ─────────────────────────────────────────────────────────────
+   THE CARBON LEDGER · DESIGN SYSTEM
+   ───────────────────────────────────────────────────────────── */
+:root {
+  /* Paper palette */
+  --paper:        #f1eadc;
+  --paper-deep:   #e8dfc9;
+  --paper-edge:   #d9cfb6;
+  --ink:          #1c1c17;
+  --ink-soft:     #3d3a30;
+  --ink-faint:    #6b6755;
+  --rule:         #1c1c1722;
+  --rule-strong:  #1c1c1755;
+
+  /* Accent — forest, sienna, ochre */
+  --forest:       #1d3b2a;
+  --forest-deep:  #0e2418;
+  --sienna:       #a8462a;
+  --sienna-deep:  #7a3019;
+  --ochre:        #c9923a;
+  --moss:         #5a6b3d;
+  --slate:        #3f4d56;
+
+  /* Scope-coded accents */
+  --scope1:       #a8462a;   /* sienna — direct, combustion */
+  --scope2:       #c9923a;   /* ochre — electricity */
+  --scope3:       #1d3b2a;   /* forest — value chain */
+
+  /* Type */
+  --display: "Fraunces", "Times New Roman", serif;
+  --body:    "Instrument Sans", "Helvetica Neue", system-ui, sans-serif;
+  --mono:    "JetBrains Mono", ui-monospace, monospace;
+
+  /* Geometry */
+  --hair:   0.5px solid var(--rule);
+  --line:   1px solid var(--rule);
+  --thick:  1.5px solid var(--ink);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 15px; scroll-behavior: smooth; }
+body {
+  font-family: var(--body);
+  background: var(--paper);
+  color: var(--ink);
+  min-height: 100vh;
+  font-feature-settings: "ss01", "cv11", "ss03";
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  background-image:
+    radial-gradient(circle at 15% 12%, #00000007 0%, transparent 40%),
+    radial-gradient(circle at 85% 88%, #00000007 0%, transparent 40%),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.11  0 0 0 0 0.11  0 0 0 0 0.09  0 0 0 0.035 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  background-attachment: fixed;
+}
+
+a { color: inherit; text-decoration: none; }
+button { font: inherit; cursor: pointer; background: none; border: none; color: inherit; }
+input, select, textarea {
+  font: inherit; color: inherit; background: transparent;
+  border: none; outline: none; padding: 4px 6px;
+  border-bottom: var(--hair);
+  width: 100%;
+}
+input:focus, select:focus, textarea:focus { border-bottom-color: var(--sienna); }
+input[type="number"] { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+select { font-family: var(--body); -webkit-appearance: none; appearance: none;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path d='M0 0l5 6 5-6z' fill='%231c1c17' opacity='.5'/></svg>") right 4px center / 8px no-repeat;
+  padding-right: 18px;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   MASTHEAD — the publication identity
+   ───────────────────────────────────────────────────────────── */
+.masthead {
+  border-bottom: var(--thick);
+  padding: 40px 56px 22px;
+  position: relative;
+  background:
+    linear-gradient(180deg, transparent 0%, #00000005 100%);
+}
+.masthead .top-rule {
+  display: flex; justify-content: space-between; align-items: center;
+  font-family: var(--mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--ink-faint);
+  border-bottom: var(--hair);
+  padding-bottom: 12px;
+  margin-bottom: 18px;
+}
+.masthead h1 {
+  font-family: var(--display);
+  font-weight: 350;
+  font-size: clamp(54px, 8.5vw, 132px);
+  line-height: 0.92;
+  letter-spacing: -0.035em;
+  font-variation-settings: "opsz" 144, "SOFT" 30;
+}
+.masthead h1 em {
+  font-style: italic;
+  font-weight: 300;
+  color: var(--forest);
+  font-variation-settings: "opsz" 144, "SOFT" 100;
+}
+.masthead .strapline {
+  display: flex; justify-content: space-between; align-items: flex-end;
+  margin-top: 18px;
+  gap: 40px;
+}
+.masthead .strapline .blurb {
+  font-style: italic;
+  font-family: var(--display);
+  font-weight: 350;
+  font-size: 18px;
+  color: var(--ink-soft);
+  max-width: 540px;
+  line-height: 1.35;
+  font-variation-settings: "opsz" 24;
+}
+.masthead .colophon {
+  font-family: var(--mono);
+  font-size: 10px;
+  text-align: right;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--ink-faint);
+  line-height: 1.7;
+}
+.masthead .colophon b { color: var(--ink); font-weight: 500; }
+
+/* ─────────────────────────────────────────────────────────────
+   ORGANISATION PROFILE STRIP
+   ───────────────────────────────────────────────────────────── */
+.org-profile {
+  display: grid;
+  grid-template-columns: 1.4fr repeat(5, 1fr);
+  border-bottom: var(--line);
+  background: var(--paper-deep);
+}
+.org-cell {
+  padding: 14px 18px;
+  border-right: var(--hair);
+  position: relative;
+}
+.org-cell:last-child { border-right: none; }
+.org-cell .label {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--ink-faint);
+  margin-bottom: 6px;
+}
+.org-cell .value {
+  font-family: var(--display);
+  font-size: 22px;
+  font-weight: 350;
+  letter-spacing: -0.01em;
+  font-variation-settings: "opsz" 36;
+}
+.org-cell input, .org-cell select { font-family: var(--display); font-size: 22px; font-weight: 350; padding: 0; border: none;
+  font-variation-settings: "opsz" 36; }
+.org-cell input::placeholder { color: var(--ink-faint); font-style: italic; }
+.org-cell .unit { font-family: var(--mono); font-size: 10px; color: var(--ink-faint); margin-left: 2px; }
+
+/* ─────────────────────────────────────────────────────────────
+   NAVIGATION — section navigator
+   ───────────────────────────────────────────────────────────── */
+.nav {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  border-bottom: var(--thick);
+  background: var(--paper);
+}
+.nav button {
+  padding: 16px 18px;
+  text-align: left;
+  border-right: var(--hair);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--ink-faint);
+  transition: background 0.18s ease, color 0.18s ease;
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.nav button:last-child { border-right: none; }
+.nav button .nav-num {
+  font-family: var(--display);
+  font-style: italic;
+  font-size: 14px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink-faint);
+  font-variation-settings: "opsz" 18;
+}
+.nav button:hover { background: var(--paper-deep); color: var(--ink); }
+.nav button.active {
+  background: var(--ink);
+  color: var(--paper);
+}
+.nav button.active .nav-num { color: var(--paper); }
+.nav button.active::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 3px; background: var(--paper);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   LAYOUT — main + summary aside
+   ───────────────────────────────────────────────────────────── */
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  min-height: calc(100vh - 360px);
+}
+.ledger-body {
+  padding: 36px 56px 80px;
+  border-right: var(--line);
+  min-width: 0;
+}
+.ledger-aside {
+  padding: 28px 28px 80px;
+  background: var(--paper-deep);
+  position: sticky;
+  top: 0;
+  align-self: start;
+  max-height: 100vh;
+  overflow-y: auto;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   SECTION HEADERS
+   ───────────────────────────────────────────────────────────── */
+.section-head {
+  display: flex; align-items: baseline; justify-content: space-between;
+  border-bottom: var(--thick);
+  padding-bottom: 10px;
+  margin-bottom: 26px;
+  gap: 24px;
+}
+.section-head .eyebrow {
+  font-family: var(--mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  color: var(--ink-faint);
+  margin-bottom: 6px;
+}
+.section-head h2 {
+  font-family: var(--display);
+  font-weight: 350;
+  font-size: 56px;
+  line-height: 1;
+  letter-spacing: -0.022em;
+  font-variation-settings: "opsz" 96, "SOFT" 40;
+}
+.section-head h2 em {
+  font-style: italic;
+  font-weight: 300;
+  font-variation-settings: "opsz" 96, "SOFT" 100;
+}
+.section-head .scope-key {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  text-align: right;
+  color: var(--ink-faint);
+  line-height: 1.6;
+  max-width: 280px;
+}
+.section-head .scope-key b { color: var(--ink); font-weight: 500; }
+
+/* Sub-categories within a scope (e.g. Stationary, Mobile, Fugitive) */
+.cat-block { margin-bottom: 48px; }
+.cat-head {
+  display: flex; align-items: baseline; justify-content: space-between;
+  border-bottom: var(--line);
+  padding-bottom: 8px;
+  margin-bottom: 14px;
+}
+.cat-head .title {
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 22px;
+  font-variation-settings: "opsz" 36, "SOFT" 80;
+}
+.cat-head .section-num {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--ink-faint);
+  text-transform: uppercase;
+}
+.cat-head .cat-tally {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+.cat-head .cat-tally b { color: var(--sienna-deep); }
+.cat-description {
+  font-family: var(--display);
+  font-size: 13.5px;
+  font-style: italic;
+  color: var(--ink-soft);
+  line-height: 1.5;
+  max-width: 700px;
+  margin-bottom: 14px;
+  font-variation-settings: "opsz" 18;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   LEDGER TABLE — the core data-entry surface
+   ───────────────────────────────────────────────────────────── */
+.ledger-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.ledger-table thead th {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--ink-faint);
+  text-align: left;
+  font-weight: 400;
+  padding: 8px 8px;
+  border-bottom: var(--line);
+  white-space: nowrap;
+}
+.ledger-table thead th.num { text-align: right; }
+.ledger-table tbody td {
+  padding: 4px 4px;
+  border-bottom: var(--hair);
+  vertical-align: middle;
+}
+.ledger-table tbody td.num {
+  font-family: var(--mono);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  padding-right: 8px;
+}
+.ledger-table tbody td.calc {
+  font-family: var(--mono);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  color: var(--sienna-deep);
+  padding-right: 8px;
+  font-size: 13px;
+}
+.ledger-table tbody tr:hover { background: #00000005; }
+.ledger-table input, .ledger-table select { padding: 4px 6px; border: none; border-bottom: var(--hair); }
+.ledger-table input:focus, .ledger-table select:focus { background: var(--paper-deep); }
+.row-delete {
+  font-family: var(--mono);
+  font-size: 18px;
+  color: var(--ink-faint);
+  padding: 2px 6px;
+  line-height: 1;
+  transition: color 0.15s;
+}
+.row-delete:hover { color: var(--sienna); }
+
+.row-add {
+  margin-top: 10px;
+  padding: 6px 0;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--forest);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: var(--hair);
+  transition: color 0.15s;
+}
+.row-add::before {
+  content: "+";
+  font-family: var(--display);
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 0.5;
+}
+.row-add:hover { color: var(--sienna); border-bottom-color: var(--sienna); }
+
+.cat-subtotal {
+  border-top: var(--thick);
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding: 10px 4px 0;
+  font-family: var(--mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--ink-faint);
+}
+.cat-subtotal .value {
+  font-family: var(--display);
+  font-style: italic;
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+  text-transform: none;
+  font-variation-settings: "opsz" 36, "SOFT" 60;
+}
+.cat-subtotal .value .unit {
+  font-family: var(--mono);
+  font-style: normal;
+  font-size: 10px;
+  color: var(--ink-faint);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-left: 4px;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   ASIDE — running ledger summary
+   ───────────────────────────────────────────────────────────── */
+.aside-heading {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  color: var(--ink-faint);
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: var(--line);
+}
+.grand-total {
+  margin-bottom: 22px;
+}
+.grand-total .number {
+  font-family: var(--display);
+  font-weight: 350;
+  font-size: 64px;
+  line-height: 1;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  font-variation-settings: "opsz" 96, "SOFT" 50;
+  display: block;
+}
+.grand-total .number small {
+  font-family: var(--mono);
+  font-style: normal;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  display: block;
+  margin-top: 4px;
+  letter-spacing: 0.2em;
+}
+.grand-total .since {
+  font-family: var(--display);
+  font-style: italic;
+  font-size: 13px;
+  color: var(--ink-soft);
+  margin-top: 4px;
+}
+
+.scope-pill-stack { margin-bottom: 22px; }
+.scope-pill {
+  display: flex; align-items: baseline; gap: 10px;
+  padding: 10px 0; border-bottom: var(--hair);
+}
+.scope-pill:last-child { border-bottom: none; }
+.scope-pill .swatch {
+  width: 10px; height: 10px; border-radius: 50%;
+  flex-shrink: 0;
+}
+.scope-pill .name {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  flex: 1;
+  color: var(--ink-soft);
+}
+.scope-pill .amount {
+  font-family: var(--display);
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  font-variation-settings: "opsz" 24, "SOFT" 60;
+}
+.scope-pill .pct {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--ink-faint);
+  min-width: 38px;
+  text-align: right;
+}
+
+.intensity-block { margin-bottom: 22px; }
+.intensity-row {
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding: 6px 0;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+.intensity-row .label {
+  font-style: italic;
+  font-family: var(--display);
+  font-variation-settings: "opsz" 16;
+}
+.intensity-row .val {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   STACK BAR (mini)
+   ───────────────────────────────────────────────────────────── */
+.stack-bar {
+  display: flex; height: 8px; width: 100%;
+  background: var(--paper-edge);
+  margin-bottom: 8px;
+  overflow: hidden;
+}
+.stack-bar > div { height: 100%; transition: width 0.4s cubic-bezier(.4,0,.2,1); }
+
+/* ─────────────────────────────────────────────────────────────
+   SUMMARY / DASHBOARD
+   ───────────────────────────────────────────────────────────── */
+.dash-grid {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 32px;
+  margin-bottom: 36px;
+}
+.dash-card {
+  border: var(--line);
+  padding: 22px;
+  background: var(--paper);
+  position: relative;
+}
+.dash-card .card-eyebrow {
+  font-family: var(--mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--ink-faint);
+  margin-bottom: 6px;
+}
+.dash-card .card-title {
+  font-family: var(--display);
+  font-weight: 350;
+  font-size: 28px;
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+  margin-bottom: 4px;
+  font-variation-settings: "opsz" 48, "SOFT" 60;
+}
+.dash-card .card-title em { font-style: italic; }
+.dash-card .card-sub {
+  font-family: var(--display);
+  font-style: italic;
+  font-size: 13px;
+  color: var(--ink-soft);
+  margin-bottom: 16px;
+  font-variation-settings: "opsz" 14;
+}
+
+/* Horizontal bar source chart */
+.hbar-chart { margin-top: 18px; }
+.hbar-row {
+  display: grid;
+  grid-template-columns: 200px 1fr 90px;
+  gap: 14px; align-items: center;
+  padding: 6px 0;
+  border-bottom: var(--hair);
+  font-size: 12px;
+}
+.hbar-row .label {
+  font-family: var(--body);
+  color: var(--ink-soft);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.hbar-row .bar-track {
+  height: 14px; background: var(--paper-deep); position: relative;
+}
+.hbar-row .bar-fill {
+  height: 100%;
+  background: var(--ink);
+  transition: width 0.5s cubic-bezier(.4,0,.2,1);
+}
+.hbar-row .bar-fill.s1 { background: var(--scope1); }
+.hbar-row .bar-fill.s2 { background: var(--scope2); }
+.hbar-row .bar-fill.s3 { background: var(--scope3); }
+.hbar-row .val {
+  font-family: var(--mono);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  color: var(--ink);
+}
+
+/* Donut */
+.donut-wrap { display: flex; align-items: center; gap: 24px; margin-top: 12px; }
+.donut { width: 180px; height: 180px; flex-shrink: 0; }
+.donut-legend { flex: 1; }
+.donut-legend .leg {
+  display: flex; align-items: baseline; gap: 10px;
+  padding: 6px 0; border-bottom: var(--hair);
+  font-size: 12px;
+}
+.donut-legend .leg .swatch {
+  width: 11px; height: 11px; flex-shrink: 0;
+}
+.donut-legend .leg .name {
+  font-family: var(--mono); font-size: 10.5px; text-transform: uppercase;
+  letter-spacing: 0.12em; flex: 1; color: var(--ink-soft);
+}
+.donut-legend .leg .v {
+  font-family: var(--display); font-size: 18px;
+  font-variant-numeric: tabular-nums;
+  font-variation-settings: "opsz" 24;
+}
+.donut-legend .leg .p {
+  font-family: var(--mono); font-size: 10px; color: var(--ink-faint); min-width: 36px; text-align: right;
+}
+
+/* YoY line chart wrapper */
+.yoy-card { grid-column: 1 / -1; }
+.yoy-svg { width: 100%; height: 280px; margin-top: 18px; display: block; }
+
+/* Intensity cards */
+.intensity-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px;
+  background: var(--rule); border: var(--line);
+  margin-bottom: 32px;
+}
+.intensity-card {
+  background: var(--paper);
+  padding: 18px;
+}
+.intensity-card .lbl {
+  font-family: var(--mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--ink-faint);
+  margin-bottom: 6px;
+}
+.intensity-card .v {
+  font-family: var(--display);
+  font-size: 32px;
+  font-weight: 350;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  font-variation-settings: "opsz" 48, "SOFT" 50;
+}
+.intensity-card .u {
+  font-family: var(--mono); font-size: 10.5px;
+  color: var(--ink-faint); margin-top: 4px;
+  text-transform: uppercase; letter-spacing: 0.12em;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   YOY / HISTORICAL
+   ───────────────────────────────────────────────────────────── */
+.history-controls {
+  display: flex; gap: 10px; flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.snap-btn {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  padding: 8px 14px;
+  border: var(--line);
+  background: var(--paper);
+  transition: all 0.15s;
+}
+.snap-btn:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.snap-btn.danger:hover { background: var(--sienna); border-color: var(--sienna); color: var(--paper); }
+
+/* Methodology */
+.method-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 32px;
+  margin-top: 22px;
+}
+.method-card {
+  border: var(--line);
+  padding: 22px;
+  background: var(--paper);
+}
+.method-card h3 {
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 22px;
+  margin-bottom: 10px;
+  font-variation-settings: "opsz" 32, "SOFT" 80;
+}
+.method-card p {
+  font-size: 13.5px;
+  color: var(--ink-soft);
+  line-height: 1.55;
+  margin-bottom: 8px;
+}
+.method-card .gas-table {
+  width: 100%; margin-top: 10px;
+  font-family: var(--mono); font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.method-card .gas-table td { padding: 3px 0; border-bottom: var(--hair); }
+.method-card .gas-table td:last-child { text-align: right; }
+
+/* Marginalia / footnotes */
+.marginalia {
+  border-left: 2px solid var(--ink-faint);
+  padding: 10px 14px;
+  margin: 18px 0;
+  background: var(--paper-deep);
+  font-family: var(--display);
+  font-style: italic;
+  font-size: 13px;
+  color: var(--ink-soft);
+  font-variation-settings: "opsz" 16;
+}
+.marginalia b { font-style: normal; color: var(--ink); font-weight: 500; font-family: var(--body); }
+
+/* ─────────────────────────────────────────────────────────────
+   ACTIONS BAR (bottom of aside)
+   ───────────────────────────────────────────────────────────── */
+.action-stack { display: flex; flex-direction: column; gap: 8px; }
+.act-btn {
+  font-family: var(--mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  padding: 12px 14px;
+  border: var(--line);
+  background: var(--paper);
+  text-align: left;
+  display: flex; justify-content: space-between; align-items: center;
+  transition: all 0.15s;
+}
+.act-btn:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.act-btn .arr { font-family: var(--display); font-size: 18px; line-height: 0.5; }
+
+/* ─────────────────────────────────────────────────────────────
+   FOOTER
+   ───────────────────────────────────────────────────────────── */
+.footer {
+  border-top: var(--thick);
+  padding: 24px 56px;
+  font-family: var(--mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--ink-faint);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.footer .glyph {
+  font-family: var(--display);
+  font-style: italic;
+  font-size: 16px;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--ink);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   ENTRY ANIMATION
+   ───────────────────────────────────────────────────────────── */
+@keyframes settle {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.settle { animation: settle 0.5s cubic-bezier(.2,.7,.2,1) backwards; }
+.settle:nth-child(1) { animation-delay: 0ms; }
+.settle:nth-child(2) { animation-delay: 60ms; }
+.settle:nth-child(3) { animation-delay: 120ms; }
+.settle:nth-child(4) { animation-delay: 180ms; }
+.settle:nth-child(5) { animation-delay: 240ms; }
+.settle:nth-child(6) { animation-delay: 300ms; }
+
+/* ─────────────────────────────────────────────────────────────
+   RESPONSIVE
+   ───────────────────────────────────────────────────────────── */
+@media (max-width: 1100px) {
+  .layout { grid-template-columns: 1fr; }
+  .ledger-aside { position: static; max-height: none; }
+  .org-profile { grid-template-columns: 1fr 1fr 1fr; }
+  .org-cell { border-bottom: var(--hair); }
+  .nav { grid-template-columns: repeat(3, 1fr); }
+  .ledger-body, .footer, .masthead { padding-left: 24px; padding-right: 24px; }
+  .dash-grid { grid-template-columns: 1fr; }
+  .intensity-grid { grid-template-columns: 1fr 1fr; }
+  .method-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .masthead h1 { font-size: 48px; }
+  .section-head h2 { font-size: 36px; }
+  .org-profile { grid-template-columns: 1fr 1fr; }
+  .nav { grid-template-columns: 1fr 1fr; }
+  .hbar-row { grid-template-columns: 100px 1fr 70px; }
+  .donut-wrap { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════ MASTHEAD -->
+<header class="masthead">
+  <div class="top-rule">
+    <span>Volume I · No. 01</span>
+    <span id="todayDate">—</span>
+    <span>Established MMXXVI</span>
+  </div>
+  <h1>The Carbon <em>Ledger</em></h1>
+  <div class="strapline">
+    <div class="blurb">A <em>comprehensive</em> instrument for the accounting of greenhouse-gas emissions, prepared in accordance with the GHG&nbsp;Protocol Corporate Standard and ISO&nbsp;14064-1.</div>
+    <div class="colophon">
+      <div><b>Reporting Standard</b> · GHG Protocol</div>
+      <div><b>Boundary</b> · Operational Control</div>
+      <div><b>Gases</b> · CO₂ · CH₄ · N₂O · HFCs · PFCs · SF₆ · NF₃</div>
+      <div><b>Unit</b> · Tonnes CO₂-equivalent (tCO₂e)</div>
+    </div>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════════════════════════════════ ORG PROFILE -->
+<section class="org-profile">
+  <div class="org-cell">
+    <div class="label">Reporting Entity</div>
+    <input id="orgName" value="Borealis Industries, Plc." />
+  </div>
+  <div class="org-cell">
+    <div class="label">Sector</div>
+    <select id="orgSector">
+      <option>Manufacturing</option>
+      <option>Technology &amp; Software</option>
+      <option>Financial Services</option>
+      <option>Retail &amp; Consumer</option>
+      <option>Energy &amp; Utilities</option>
+      <option>Transportation &amp; Logistics</option>
+      <option>Healthcare &amp; Pharma</option>
+      <option>Real Estate</option>
+      <option>Agriculture &amp; Food</option>
+      <option>Mining &amp; Materials</option>
+      <option>Hospitality</option>
+      <option>Professional Services</option>
+      <option>Education</option>
+    </select>
+  </div>
+  <div class="org-cell">
+    <div class="label">Reporting Year</div>
+    <input id="orgYear" type="number" value="2025" min="2000" max="2099" />
+  </div>
+  <div class="org-cell">
+    <div class="label">Headcount<span class="unit">FTE</span></div>
+    <input id="orgHeadcount" type="number" value="850" />
+  </div>
+  <div class="org-cell">
+    <div class="label">Revenue<span class="unit">M USD</span></div>
+    <input id="orgRevenue" type="number" value="245" />
+  </div>
+  <div class="org-cell">
+    <div class="label">Floor Area<span class="unit">m²</span></div>
+    <input id="orgArea" type="number" value="42000" />
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════ NAV -->
+<nav class="nav" id="nav">
+  <button data-section="s1" class="active"><span class="nav-num">I.</span> Scope 1 — Direct</button>
+  <button data-section="s2"><span class="nav-num">II.</span> Scope 2 — Energy</button>
+  <button data-section="s3"><span class="nav-num">III.</span> Scope 3 — Value Chain</button>
+  <button data-section="dash"><span class="nav-num">IV.</span> Summary</button>
+  <button data-section="yoy"><span class="nav-num">V.</span> Year-over-Year</button>
+  <button data-section="method"><span class="nav-num">VI.</span> Methodology</button>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════════════ LAYOUT -->
+<div class="layout">
+  <main class="ledger-body" id="ledger"></main>
+
+  <!-- ═══════════════════════════════════════════════════════ ASIDE -->
+  <aside class="ledger-aside">
+    <div class="aside-heading">Running Total · This Period</div>
+    <div class="grand-total">
+      <span class="number" id="grandTotal">0.00<small>Tonnes CO₂-equivalent</small></span>
+      <div class="since" id="grandSince">↻ tally updates in real time</div>
+    </div>
+
+    <div class="stack-bar" id="stackBar">
+      <div style="background:var(--scope1); width:0"></div>
+      <div style="background:var(--scope2); width:0"></div>
+      <div style="background:var(--scope3); width:0"></div>
+    </div>
+
+    <div class="scope-pill-stack" id="scopePills"></div>
+
+    <div class="aside-heading" style="margin-top:8px">Intensity</div>
+    <div class="intensity-block" id="intensityBlock"></div>
+
+    <div class="aside-heading" style="margin-top:8px">Instrument</div>
+    <div class="action-stack">
+      <button class="act-btn" id="actSnapshot">Save Year Snapshot <span class="arr">→</span></button>
+      <button class="act-btn" id="actExportJSON">Export · JSON <span class="arr">↓</span></button>
+      <button class="act-btn" id="actExportCSV">Export · CSV <span class="arr">↓</span></button>
+      <button class="act-btn" id="actReport">Generate Report <span class="arr">↗</span></button>
+      <button class="act-btn" id="actTemplate">Load Industry Template <span class="arr">⇄</span></button>
+      <button class="act-btn" id="actReset">Reset Inventory <span class="arr">×</span></button>
+    </div>
+  </aside>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ FOOTER -->
+<footer class="footer">
+  <span>The Carbon Ledger</span>
+  <span class="glyph">— <em>per scientia, ad mensuram</em> —</span>
+  <span id="lastUpd">Compiled — </span>
+</footer>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════════════
+   THE CARBON LEDGER · CALCULATION ENGINE
+   Emission factors sourced from:
+   – US EPA Emission Factors for GHG Inventories (April 2024)
+   – IPCC AR5 100-year GWPs
+   – IEA Emissions Factors 2023
+   – DEFRA / BEIS UK Conversion Factors 2024
+   – US EPA eGRID 2022
+   ═══════════════════════════════════════════════════════════════════════ */
+
+const GWP = {  // IPCC AR5 100-yr
+  CO2: 1, CH4: 28, N2O: 265,
+  R410A: 1924, R134a: 1300, R22: 1760, R404A: 3943, R407C: 1624,
+  R32: 677, R125: 3170, R143a: 4800, R152a: 138, R1234yf: 4, R1234ze: 7,
+  R290: 3, R744: 1, R717: 0, R407A: 1923, R422D: 2473, R507A: 3985,
+  SF6: 23500, NF3: 16100, CF4: 6630, C2F6: 11100, C3F8: 8900,
+};
+
+/* ── STATIONARY COMBUSTION (kg CO2e per unit, incl. CH4 & N2O · AR5) */
+const STATIONARY = [
+  { id:"ng_therm",  name:"Natural Gas",         unit:"therms",   kgCO2e: 5.31 },
+  { id:"ng_mmbtu",  name:"Natural Gas",         unit:"MMBtu",    kgCO2e: 53.11 },
+  { id:"ng_m3",     name:"Natural Gas",         unit:"m³",       kgCO2e: 1.891 },
+  { id:"ng_mcf",    name:"Natural Gas",         unit:"Mcf",      kgCO2e: 54.4 },
+  { id:"do2",       name:"Distillate Fuel Oil №2", unit:"gallons", kgCO2e: 10.21 },
+  { id:"do6",       name:"Residual Fuel Oil №6",  unit:"gallons", kgCO2e: 11.27 },
+  { id:"diesel_s",  name:"Diesel (stationary)", unit:"gallons", kgCO2e: 10.21 },
+  { id:"prop",      name:"Propane / LPG",       unit:"gallons", kgCO2e: 5.72 },
+  { id:"kero",      name:"Kerosene",            unit:"gallons", kgCO2e: 10.15 },
+  { id:"coal_bit",  name:"Coal (bituminous)",   unit:"short tons", kgCO2e: 2330 },
+  { id:"coal_lig",  name:"Coal (lignite)",      unit:"short tons", kgCO2e: 1490 },
+  { id:"coal_ant",  name:"Coal (anthracite)",   unit:"short tons", kgCO2e: 2602 },
+  { id:"wood",      name:"Wood / Biomass†",     unit:"short tons", kgCO2e: 0,  bioCO2: 1716 },
+  { id:"biogas",    name:"Biogas†",             unit:"MMBtu",    kgCO2e: 0,  bioCO2: 52.07 },
+  { id:"hho",       name:"Hydrogen (combusted)",unit:"kg",       kgCO2e: 0 },
+];
+
+/* ── MOBILE COMBUSTION */
+const MOBILE = [
+  { id:"gas_pass",  name:"Gasoline · passenger car",   unit:"gallons", kgCO2e: 8.81 },
+  { id:"gas_lt",    name:"Gasoline · light truck",     unit:"gallons", kgCO2e: 8.82 },
+  { id:"die_pass",  name:"Diesel · passenger car",     unit:"gallons", kgCO2e: 10.22 },
+  { id:"die_hd",    name:"Diesel · heavy-duty truck",  unit:"gallons", kgCO2e: 10.25 },
+  { id:"die_bus",   name:"Diesel · bus",               unit:"gallons", kgCO2e: 10.23 },
+  { id:"jet",       name:"Jet fuel (aviation)",        unit:"gallons", kgCO2e: 9.75 },
+  { id:"avgas",     name:"Aviation gasoline",          unit:"gallons", kgCO2e: 8.31 },
+  { id:"resid_mar", name:"Residual fuel · marine",     unit:"gallons", kgCO2e: 11.27 },
+  { id:"lpg_mob",   name:"LPG / Propane · vehicle",    unit:"gallons", kgCO2e: 5.74 },
+  { id:"cng",       name:"Compressed Natural Gas",     unit:"scf",     kgCO2e: 0.0545 },
+  { id:"lng",       name:"Liquefied Natural Gas",      unit:"gallons", kgCO2e: 4.50 },
+  { id:"b100",      name:"Biodiesel B100†",            unit:"gallons", kgCO2e: 0,  bioCO2: 9.45 },
+  { id:"e100",      name:"Ethanol E100†",              unit:"gallons", kgCO2e: 0,  bioCO2: 5.75 },
+  { id:"ev_kwh",    name:"Electric · charged on-site‡",unit:"kWh",     kgCO2e: 0 },
+];
+
+/* ── REFRIGERANTS · charge × GWP (AR5) */
+const REFRIGERANTS = [
+  "R410A","R134a","R22","R404A","R407C","R32","R125","R143a","R152a",
+  "R1234yf","R1234ze","R290","R744","R717","R407A","R422D","R507A",
+  "SF6","NF3","CF4","C2F6","C3F8"
+];
+
+/* ── PROCESS EMISSIONS (kg CO2e / production unit) — IPCC defaults */
+const PROCESS = [
+  { id:"cement",    name:"Cement clinker production",    unit:"tonnes clinker",   kgCO2e: 525 },
+  { id:"lime",      name:"Lime production",              unit:"tonnes lime",      kgCO2e: 750 },
+  { id:"steel_bof", name:"Steel · Basic Oxygen Furnace", unit:"tonnes steel",     kgCO2e: 1460 },
+  { id:"steel_eaf", name:"Steel · Electric Arc Furnace", unit:"tonnes steel",     kgCO2e: 380 },
+  { id:"aluminum",  name:"Aluminium · primary",          unit:"tonnes Al",        kgCO2e: 1610 },
+  { id:"ammonia",   name:"Ammonia production",           unit:"tonnes NH₃",       kgCO2e: 1670 },
+  { id:"nitric",    name:"Nitric acid (N₂O)",            unit:"tonnes HNO₃",      kgCO2e: 2480 },
+  { id:"adipic",    name:"Adipic acid (N₂O)",            unit:"tonnes",           kgCO2e: 79500 },
+  { id:"glass",     name:"Glass production",             unit:"tonnes glass",     kgCO2e: 200 },
+  { id:"pulp",      name:"Pulp & Paper",                 unit:"tonnes pulp",      kgCO2e: 80 },
+];
+
+/* ── ELECTRICITY GRIDS (kg CO2e / kWh)
+   US: EPA eGRID 2022 · International: IEA / national reporting 2023 */
+const GRIDS = {
+  "United States — National Average":   0.371,
+  "  ↳ AKGD · Alaska Grid":             0.422,
+  "  ↳ AKMS · Alaska Miscellaneous":    0.187,
+  "  ↳ AZNM · WECC Southwest":          0.357,
+  "  ↳ CAMX · California":              0.227,
+  "  ↳ ERCT · ERCOT (Texas)":           0.385,
+  "  ↳ FRCC · Florida":                 0.392,
+  "  ↳ HIMS · Hawaii (other)":          0.502,
+  "  ↳ HIOA · Oahu":                    0.752,
+  "  ↳ MROE · Midwest East":            0.620,
+  "  ↳ MROW · Midwest West":            0.461,
+  "  ↳ NEWE · New England":             0.234,
+  "  ↳ NWPP · Northwest":               0.281,
+  "  ↳ NYCW · NYC / Westchester":       0.226,
+  "  ↳ NYLI · Long Island":             0.529,
+  "  ↳ NYUP · Upstate NY":              0.119,
+  "  ↳ RFCE · Eastern PJM":             0.291,
+  "  ↳ RFCM · Michigan":                0.535,
+  "  ↳ RFCW · Western PJM":             0.452,
+  "  ↳ RMPA · Rocky Mountain":          0.499,
+  "  ↳ SPNO · SPP North":               0.448,
+  "  ↳ SPSO · SPP South":               0.451,
+  "  ↳ SRMV · SERC Mississippi":        0.391,
+  "  ↳ SRMW · SERC Midwest":            0.703,
+  "  ↳ SRSO · SERC South":              0.434,
+  "  ↳ SRTV · Tennessee Valley":        0.408,
+  "  ↳ SRVC · Carolinas":               0.296,
+  "Canada":              0.130,
+  "Mexico":              0.423,
+  "Brazil":              0.084,
+  "Argentina":           0.336,
+  "Chile":               0.358,
+  "Colombia":            0.166,
+  "United Kingdom":      0.207,
+  "Germany":             0.338,
+  "France":              0.052,
+  "Italy":               0.265,
+  "Spain":               0.165,
+  "Netherlands":         0.328,
+  "Belgium":             0.165,
+  "Switzerland":         0.012,
+  "Austria":             0.158,
+  "Ireland":             0.296,
+  "Sweden":              0.013,
+  "Norway":              0.008,
+  "Finland":             0.079,
+  "Denmark":             0.116,
+  "Poland":              0.661,
+  "Czechia":             0.412,
+  "Romania":             0.244,
+  "Hungary":             0.218,
+  "Portugal":            0.158,
+  "Greece":              0.385,
+  "Türkiye":             0.442,
+  "Russia":              0.322,
+  "Saudi Arabia":        0.499,
+  "United Arab Emirates":0.420,
+  "Israel":              0.396,
+  "Egypt":               0.466,
+  "South Africa":        0.928,
+  "Nigeria":             0.380,
+  "Kenya":               0.106,
+  "China":               0.555,
+  "India":               0.708,
+  "Japan":               0.434,
+  "South Korea":         0.436,
+  "Indonesia":           0.717,
+  "Singapore":           0.408,
+  "Malaysia":            0.585,
+  "Thailand":            0.421,
+  "Vietnam":             0.473,
+  "Philippines":         0.620,
+  "Pakistan":            0.428,
+  "Bangladesh":          0.501,
+  "Australia":           0.660,
+  "New Zealand":         0.118,
+};
+
+/* ── THERMAL (steam / heat / cooling) — kg CO2e per MMBtu */
+const THERMAL = [
+  { id:"steam",      name:"Purchased steam",         unit:"MMBtu", kgCO2e: 66.33 },
+  { id:"steam_lb",   name:"Purchased steam",         unit:"klb",   kgCO2e: 72.4 },
+  { id:"chilled",    name:"Purchased chilled water", unit:"MMBtu", kgCO2e: 51.5 },
+  { id:"chilled_tonhr", name:"Purchased chilled water", unit:"ton-hours", kgCO2e: 0.618 },
+  { id:"hotwater",   name:"Purchased hot water",     unit:"MMBtu", kgCO2e: 66.33 },
+  { id:"district",   name:"District heating (gas)",  unit:"MMBtu", kgCO2e: 66.33 },
+];
+
+/* ── BUSINESS TRAVEL (kg CO2e / passenger-km) — DEFRA 2024 */
+const TRAVEL = [
+  { id:"air_dom",  name:"Air · domestic / short-haul (<463 km)", unit:"passenger-km", kgCO2e: 0.246 },
+  { id:"air_sh",   name:"Air · short-haul economy",  unit:"passenger-km", kgCO2e: 0.156 },
+  { id:"air_lh_e", name:"Air · long-haul economy",   unit:"passenger-km", kgCO2e: 0.150 },
+  { id:"air_lh_b", name:"Air · long-haul business",  unit:"passenger-km", kgCO2e: 0.434 },
+  { id:"air_lh_f", name:"Air · long-haul first",     unit:"passenger-km", kgCO2e: 0.599 },
+  { id:"car_avg",  name:"Car · average",             unit:"vehicle-km",   kgCO2e: 0.171 },
+  { id:"car_petrol",name:"Car · petrol",             unit:"vehicle-km",   kgCO2e: 0.164 },
+  { id:"car_diesel",name:"Car · diesel",             unit:"vehicle-km",   kgCO2e: 0.166 },
+  { id:"car_hybrid",name:"Car · hybrid",             unit:"vehicle-km",   kgCO2e: 0.115 },
+  { id:"car_ev",   name:"Car · battery electric",    unit:"vehicle-km",   kgCO2e: 0.047 },
+  { id:"taxi",     name:"Taxi / rideshare",          unit:"passenger-km", kgCO2e: 0.149 },
+  { id:"rail_nat", name:"Rail · national",           unit:"passenger-km", kgCO2e: 0.035 },
+  { id:"rail_intl",name:"Rail · international (Eurostar)", unit:"passenger-km", kgCO2e: 0.004 },
+  { id:"rail_lt",  name:"Rail · light / metro",      unit:"passenger-km", kgCO2e: 0.029 },
+  { id:"bus_local",name:"Bus · local",               unit:"passenger-km", kgCO2e: 0.103 },
+  { id:"bus_coach",name:"Bus · coach",               unit:"passenger-km", kgCO2e: 0.027 },
+  { id:"ferry",    name:"Ferry · foot passenger",    unit:"passenger-km", kgCO2e: 0.019 },
+  { id:"hotel_us", name:"Hotel · United States",     unit:"room-night",   kgCO2e: 22.0 },
+  { id:"hotel_eu", name:"Hotel · Europe",            unit:"room-night",   kgCO2e: 14.7 },
+];
+
+/* ── WASTE (kg CO2e / tonne) */
+const WASTE = [
+  { id:"landfill_mixed",  name:"Mixed MSW · landfill",       unit:"tonnes", kgCO2e: 522 },
+  { id:"landfill_paper",  name:"Paper / card · landfill",    unit:"tonnes", kgCO2e: 1042 },
+  { id:"landfill_food",   name:"Food · landfill",            unit:"tonnes", kgCO2e: 626 },
+  { id:"compost",         name:"Organics · compost",         unit:"tonnes", kgCO2e: 11 },
+  { id:"recycle_mixed",   name:"Mixed recycling",            unit:"tonnes", kgCO2e: 21 },
+  { id:"recycle_paper",   name:"Paper · recycled",           unit:"tonnes", kgCO2e: 21 },
+  { id:"recycle_plastic", name:"Plastic · recycled",         unit:"tonnes", kgCO2e: 21 },
+  { id:"recycle_metal",   name:"Metal · recycled",           unit:"tonnes", kgCO2e: 21 },
+  { id:"incinerate",      name:"Incineration · no energy",   unit:"tonnes", kgCO2e: 21 },
+  { id:"incinerate_wte",  name:"Incineration · with energy", unit:"tonnes", kgCO2e: 21 },
+  { id:"anaerobic",       name:"Anaerobic digestion",        unit:"tonnes", kgCO2e: 8 },
+  { id:"wastewater",      name:"Wastewater treatment",       unit:"m³",     kgCO2e: 0.708 },
+];
+
+/* ── SPEND-BASED (kg CO2e / USD) — EEIO 2022 averages */
+const SPEND = {
+  "Professional services":      0.18,
+  "IT & cloud services":        0.21,
+  "Office supplies":            0.49,
+  "Construction & maintenance": 0.59,
+  "Industrial equipment":       0.45,
+  "Chemicals":                  0.89,
+  "Metals & fabrication":       0.84,
+  "Plastics & rubber":          0.65,
+  "Textiles & apparel":         0.71,
+  "Food & beverage":            0.93,
+  "Paper & printing":           0.61,
+  "Electronics":                0.36,
+  "Vehicles":                   0.52,
+  "Machinery":                  0.41,
+  "Other purchased goods":      0.45,
+};
+
+/* ── SCOPE 3 CATEGORY DEFINITIONS */
+const S3_CATS = [
+  { num:1,  name:"Purchased goods & services",    desc:"Cradle-to-gate emissions of all products and services purchased in the reporting year." },
+  { num:2,  name:"Capital goods",                  desc:"Cradle-to-gate emissions of capital assets — buildings, vehicles, machinery, equipment." },
+  { num:3,  name:"Fuel & energy related",          desc:"Upstream emissions from extracting, producing and transporting fuels — and T&D losses for purchased energy." },
+  { num:4,  name:"Upstream transportation",        desc:"Transport and distribution of products purchased, between tier-1 suppliers and own operations." },
+  { num:5,  name:"Waste generated in operations", desc:"Disposal and treatment of waste generated in the reporting company's own operations." },
+  { num:6,  name:"Business travel",                desc:"Employee transport for business activities in vehicles not owned or operated by the company." },
+  { num:7,  name:"Employee commuting",             desc:"Transport of employees between their homes and worksites in vehicles not owned by the company." },
+  { num:8,  name:"Upstream leased assets",         desc:"Operation of assets leased by the reporting company (lessee) and not included in Scope 1 or 2." },
+  { num:9,  name:"Downstream transportation",      desc:"Transport and distribution of sold products, after sale, in vehicles not owned by the company." },
+  { num:10, name:"Processing of sold products",    desc:"Processing of intermediate products sold, by third parties subsequent to sale." },
+  { num:11, name:"Use of sold products",           desc:"End use of goods and services sold during the reporting year." },
+  { num:12, name:"End-of-life treatment",          desc:"Waste disposal and treatment of sold products at the end of their life." },
+  { num:13, name:"Downstream leased assets",       desc:"Operation of assets owned by the company (lessor) and leased to other entities." },
+  { num:14, name:"Franchises",                     desc:"Operation of franchises not included in Scope 1 or Scope 2, reported by franchisor." },
+  { num:15, name:"Investments",                    desc:"Operation of investments, including equity and debt investments and project finance." },
+];
+
+/* ═══════════════════════════════════════════════════════════════════════
+   STATE
+   ═══════════════════════════════════════════════════════════════════════ */
+const state = {
+  section: "s1",
+  org: { name: "Borealis Industries, Plc.", sector: "Manufacturing", year: 2025, headcount: 850, revenue: 245, area: 42000 },
+  s1: {
+    stationary: [
+      { fuelId: "ng_therm",  desc: "HQ boiler — natural gas",         qty: 48200 },
+      { fuelId: "do2",       desc: "Backup generator — fuel oil №2",   qty: 1850 },
+    ],
+    mobile: [
+      { fuelId: "gas_pass",  desc: "Sales fleet — passenger vehicles", qty: 22400 },
+      { fuelId: "die_hd",    desc: "Logistics — heavy-duty trucks",    qty: 14200 },
+    ],
+    fugitive: [
+      { refr: "R410A",  desc: "HVAC chillers — annual top-up", chargeKg: 86 },
+      { refr: "R134a",  desc: "Process refrigeration",         chargeKg: 22 },
+    ],
+    process: [],
+  },
+  s2: {
+    electricity: [
+      { gridName: "United States — National Average", desc: "HQ campus",  kwh: 2_840_000, mbMarket: "" },
+      { gridName: "  ↳ CAMX · California",            desc: "Plant C — California, RE100 PPA", kwh: 1_460_000, mbMarket: "0" },
+    ],
+    thermal: [
+      { thermalId: "steam", desc: "District steam — HQ", qty: 4200 },
+    ],
+  },
+  s3: {},  // dynamically built per category
+  history: [],  // saved year snapshots
+};
+
+/* Bootstrap each scope-3 category with empty arrays */
+S3_CATS.forEach(c => state.s3[c.num] = []);
+
+/* Pre-fill a representative Scope 3 dataset to make the demo meaningful */
+state.s3[1] = [
+  { kind:"spend",  category:"Industrial equipment", desc:"Machinery & tooling",    spend: 1_800_000 },
+  { kind:"spend",  category:"IT & cloud services",  desc:"SaaS & cloud",           spend: 940_000 },
+  { kind:"spend",  category:"Office supplies",      desc:"General supplies",       spend: 220_000 },
+];
+state.s3[2] = [
+  { kind:"spend",  category:"Vehicles",             desc:"Fleet expansion",        spend: 410_000 },
+  { kind:"spend",  category:"Machinery",            desc:"Capex — production line",spend: 2_100_000 },
+];
+state.s3[5] = [
+  { kind:"waste",  wasteId:"landfill_mixed",  desc:"General waste (landfill)",    qty: 124 },
+  { kind:"waste",  wasteId:"recycle_mixed",   desc:"Recycling — co-mingled",      qty: 95 },
+  { kind:"waste",  wasteId:"compost",         desc:"Organic waste · compost",     qty: 18 },
+];
+state.s3[6] = [
+  { kind:"travel", travelId:"air_lh_e",       desc:"International conferences",   qty: 1_280_000 },
+  { kind:"travel", travelId:"air_sh",         desc:"European short-hauls",        qty: 640_000 },
+  { kind:"travel", travelId:"hotel_us",       desc:"Hotel nights — US",           qty: 1_840 },
+  { kind:"travel", travelId:"rail_nat",       desc:"National rail",               qty: 285_000 },
+];
+state.s3[7] = [
+  { kind:"travel", travelId:"car_avg",        desc:"Employee commute · car",      qty: 4_200_000 },
+  { kind:"travel", travelId:"rail_nat",       desc:"Employee commute · rail",     qty: 1_900_000 },
+  { kind:"travel", travelId:"bus_local",      desc:"Employee commute · bus",      qty: 480_000 },
+];
+
+/* ═══════════════════════════════════════════════════════════════════════
+   CALCULATION
+   ═══════════════════════════════════════════════════════════════════════ */
+const tonnes = kg => kg / 1000;
+const fmt = (n, dp=2) => {
+  if (!isFinite(n)) return "—";
+  const abs = Math.abs(n);
+  if (abs >= 1e6) return (n/1e6).toFixed(2) + "M";
+  if (abs >= 1e3) return (n/1e3).toFixed(2) + "k";
+  return n.toLocaleString(undefined, { minimumFractionDigits: dp, maximumFractionDigits: dp });
+};
+const fmtInt = n => isFinite(n) ? Math.round(n).toLocaleString() : "—";
+
+function calcStationary(rows) {
+  return rows.reduce((sum, r) => {
+    const f = STATIONARY.find(x => x.id === r.fuelId);
+    return sum + (f ? (r.qty||0) * f.kgCO2e : 0);
+  }, 0);
+}
+function calcMobile(rows) {
+  return rows.reduce((sum, r) => {
+    const f = MOBILE.find(x => x.id === r.fuelId);
+    return sum + (f ? (r.qty||0) * f.kgCO2e : 0);
+  }, 0);
+}
+function calcFugitive(rows) {
+  return rows.reduce((sum, r) => {
+    const g = GWP[r.refr] || 0;
+    return sum + (r.chargeKg||0) * g;
+  }, 0);
+}
+function calcProcess(rows) {
+  return rows.reduce((sum, r) => {
+    const p = PROCESS.find(x => x.id === r.procId);
+    return sum + (p ? (r.qty||0) * p.kgCO2e : 0);
+  }, 0);
+}
+function calcElectricity(rows, marketBased = false) {
+  return rows.reduce((sum, r) => {
+    if (marketBased && r.mbMarket !== "" && r.mbMarket != null) {
+      return sum + (r.kwh||0) * parseFloat(r.mbMarket);
+    }
+    const ef = GRIDS[r.gridName] ?? 0.371;
+    return sum + (r.kwh||0) * ef;
+  }, 0);
+}
+function calcThermal(rows) {
+  return rows.reduce((sum, r) => {
+    const t = THERMAL.find(x => x.id === r.thermalId);
+    return sum + (t ? (r.qty||0) * t.kgCO2e : 0);
+  }, 0);
+}
+function calcS3Row(row) {
+  if (row.kind === "spend")  return (row.spend||0) * (SPEND[row.category] ?? 0.45);
+  if (row.kind === "travel") {
+    const t = TRAVEL.find(x => x.id === row.travelId);
+    return t ? (row.qty||0) * t.kgCO2e : 0;
+  }
+  if (row.kind === "waste") {
+    const w = WASTE.find(x => x.id === row.wasteId);
+    return w ? (row.qty||0) * w.kgCO2e : 0;
+  }
+  if (row.kind === "fuel-related") {
+    /* category 3: ~20% upstream of scope 1+2 fuels by convention; user enters multiplier */
+    return (row.kwhEquivalent||0) * (row.kgCO2ePerUnit||0);
+  }
+  if (row.kind === "custom") return (row.qty||0) * (row.kgCO2ePerUnit||0);
+  return 0;
+}
+function calcS3Category(num) {
+  return state.s3[num].reduce((s, r) => s + calcS3Row(r), 0);
+}
+
+function totals() {
+  const s1_stat = calcStationary(state.s1.stationary);
+  const s1_mob  = calcMobile(state.s1.mobile);
+  const s1_fug  = calcFugitive(state.s1.fugitive);
+  const s1_proc = calcProcess(state.s1.process);
+  const s1 = s1_stat + s1_mob + s1_fug + s1_proc;
+
+  const s2_loc = calcElectricity(state.s2.electricity, false) + calcThermal(state.s2.thermal);
+  const s2_mkt = calcElectricity(state.s2.electricity, true)  + calcThermal(state.s2.thermal);
+
+  const s3Cats = {};
+  let s3 = 0;
+  S3_CATS.forEach(c => {
+    const v = calcS3Category(c.num);
+    s3Cats[c.num] = v;
+    s3 += v;
+  });
+
+  return {
+    s1, s1_stat, s1_mob, s1_fug, s1_proc,
+    s2_loc, s2_mkt,
+    s3, s3Cats,
+    grand_loc: s1 + s2_loc + s3,
+    grand_mkt: s1 + s2_mkt + s3,
+  };
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   RENDERERS
+   ═══════════════════════════════════════════════════════════════════════ */
+const $ = sel => document.querySelector(sel);
+const el = (tag, attrs = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const k in attrs) {
+    if (k === "class") e.className = attrs[k];
+    else if (k === "html") e.innerHTML = attrs[k];
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), attrs[k]);
+    else if (k === "value") e.value = attrs[k];
+    else e.setAttribute(k, attrs[k]);
+  }
+  kids.flat().forEach(k => {
+    if (k == null || k === false) return;
+    e.appendChild(typeof k === "string" ? document.createTextNode(k) : k);
+  });
+  return e;
+};
+
+function selectFromList(list, currentId, idKey, nameKey, unitKey) {
+  const sel = el("select");
+  list.forEach(opt => {
+    const o = el("option", { value: opt[idKey] }, opt[nameKey] + (unitKey ? " (" + opt[unitKey] + ")" : ""));
+    if (opt[idKey] === currentId) o.selected = true;
+    sel.appendChild(o);
+  });
+  return sel;
+}
+
+function selectFromObject(obj, current) {
+  const sel = el("select");
+  Object.keys(obj).forEach(k => {
+    const o = el("option", { value: k }, k);
+    if (k === current) o.selected = true;
+    sel.appendChild(o);
+  });
+  return sel;
+}
+
+/* ── Generic ledger table renderer */
+function renderLedgerTable({ rows, cols, onAdd, onDelete, onChange, addLabel, subtotalLabel, subtotalValue }) {
+  const wrap = el("div");
+  const table = el("table", { class: "ledger-table" });
+  const thead = el("thead");
+  const tr = el("tr");
+  cols.forEach(c => tr.appendChild(el("th", { class: c.num ? "num" : "" }, c.label)));
+  tr.appendChild(el("th", {}, ""));
+  thead.appendChild(tr);
+  table.appendChild(thead);
+
+  const tbody = el("tbody");
+  rows.forEach((row, i) => {
+    const r = el("tr");
+    cols.forEach(c => {
+      const td = el("td", { class: c.num ? "num" : c.calc ? "calc" : "" });
+      const ctl = c.render(row, i);
+      td.appendChild(ctl);
+      r.appendChild(td);
+    });
+    r.appendChild(el("td", {}, el("button", { class: "row-delete", title: "delete", onclick: () => onDelete(i) }, "×")));
+    tbody.appendChild(r);
+  });
+  table.appendChild(tbody);
+  wrap.appendChild(table);
+
+  const add = el("button", { class: "row-add", onclick: onAdd }, addLabel || "Add entry");
+  wrap.appendChild(add);
+
+  if (subtotalLabel) {
+    const sub = el("div", { class: "cat-subtotal" },
+      el("span", {}, subtotalLabel),
+      el("span", { class: "value" }, fmt(subtotalValue), el("span", { class: "unit" }, "tCO₂e"))
+    );
+    wrap.appendChild(sub);
+  }
+  return wrap;
+}
+
+/* ── SECTION: SCOPE 1 */
+function renderS1() {
+  const T = totals();
+  const root = el("div");
+
+  root.appendChild(el("div", { class: "section-head settle" },
+    el("div", {},
+      el("div", { class: "eyebrow" }, "Scope I · Direct Emissions"),
+      el("h2", { html: "Combustion <em>at the source.</em>" })
+    ),
+    el("div", { class: "scope-key" },
+      el("b", {}, "Boundary · "), "Sources owned or controlled by the reporting entity.", el("br"),
+      el("b", {}, "Includes · "), "Stationary combustion, mobile combustion, fugitive releases, process emissions."
+    )
+  ));
+
+  /* — STATIONARY COMBUSTION — */
+  const stationaryRows = state.s1.stationary.map((row, i) => row);
+  const blkStat = el("div", { class: "cat-block settle" });
+  blkStat.appendChild(el("div", { class: "cat-head" },
+    el("div", {}, el("span", { class: "section-num" }, "§ 1.01"), " ",
+      el("span", { class: "title" }, "Stationary Combustion")),
+    el("div", { class: "cat-tally" }, "Subtotal · ", el("b", {}, fmt(tonnes(T.s1_stat))), " tCO₂e")
+  ));
+  blkStat.appendChild(el("div", { class: "cat-description" },
+    "Boilers, furnaces, generators, ovens, kilns, and other fixed combustion equipment. Activity is measured by fuel quantity consumed; factors include CO₂ + CH₄ + N₂O combustion products on an AR5 GWP basis. Biogenic CO₂ is tracked separately and excluded from totals (marked †)."
+  ));
+  blkStat.appendChild(renderLedgerTable({
+    rows: state.s1.stationary,
+    cols: [
+      { label: "Source / description", render: (row, i) =>
+        el("input", { value: row.desc, oninput: e => { state.s1.stationary[i].desc = e.target.value; } })
+      },
+      { label: "Fuel", render: (row, i) => {
+        const sel = selectFromList(STATIONARY, row.fuelId, "id", "name", "unit");
+        sel.addEventListener("change", e => { state.s1.stationary[i].fuelId = e.target.value; render(); });
+        return sel;
+      }},
+      { label: "Quantity", num: true, render: (row, i) =>
+        el("input", { type: "number", value: row.qty, step: "any",
+          oninput: e => { state.s1.stationary[i].qty = parseFloat(e.target.value)||0; render(); } })
+      },
+      { label: "Unit", render: (row, i) => {
+        const f = STATIONARY.find(x => x.id === row.fuelId);
+        return el("span", { class: "" }, f ? f.unit : "—");
+      }},
+      { label: "Factor (kg CO₂e)", num: true, render: (row) => {
+        const f = STATIONARY.find(x => x.id === row.fuelId);
+        return el("span", {}, f ? f.kgCO2e.toString() : "—");
+      }},
+      { label: "Emissions (tCO₂e)", calc: true, render: (row) => {
+        const f = STATIONARY.find(x => x.id === row.fuelId);
+        return el("span", {}, f ? fmt(tonnes((row.qty||0) * f.kgCO2e)) : "0");
+      }},
+    ],
+    onAdd: () => { state.s1.stationary.push({ fuelId: "ng_therm", desc: "New source", qty: 0 }); render(); },
+    onDelete: i => { state.s1.stationary.splice(i,1); render(); },
+    addLabel: "Add stationary source",
+    subtotalLabel: "§ 1.01 SUBTOTAL · Stationary Combustion",
+    subtotalValue: tonnes(T.s1_stat),
+  }));
+  root.appendChild(blkStat);
+
+  /* — MOBILE COMBUSTION — */
+  const blkMob = el("div", { class: "cat-block settle" });
+  blkMob.appendChild(el("div", { class: "cat-head" },
+    el("div", {}, el("span", { class: "section-num" }, "§ 1.02"), " ",
+      el("span", { class: "title" }, "Mobile Combustion")),
+    el("div", { class: "cat-tally" }, "Subtotal · ", el("b", {}, fmt(tonnes(T.s1_mob))), " tCO₂e")
+  ));
+  blkMob.appendChild(el("div", { class: "cat-description" },
+    "Fuels combusted in vehicles owned or operated by the entity — fleet, marine, aviation, off-road. Electricity for on-site EV charging is captured under Scope 2."
+  ));
+  blkMob.appendChild(renderLedgerTable({
+    rows: state.s1.mobile,
+    cols: [
+      { label: "Vehicle / description", render: (row, i) =>
+        el("input", { value: row.desc, oninput: e => { state.s1.mobile[i].desc = e.target.value; } })
+      },
+      { label: "Fuel", render: (row, i) => {
+        const sel = selectFromList(MOBILE, row.fuelId, "id", "name", "unit");
+        sel.addEventListener("change", e => { state.s1.mobile[i].fuelId = e.target.value; render(); });
+        return sel;
+      }},
+      { label: "Quantity", num: true, render: (row, i) =>
+        el("input", { type: "number", value: row.qty, step: "any",
+          oninput: e => { state.s1.mobile[i].qty = parseFloat(e.target.value)||0; render(); } })
+      },
+      { label: "Unit", render: (row, i) => {
+        const f = MOBILE.find(x => x.id === row.fuelId);
+        return el("span", {}, f ? f.unit : "—");
+      }},
+      { label: "Factor (kg CO₂e)", num: true, render: (row) => {
+        const f = MOBILE.find(x => x.id === row.fuelId);
+        return el("span", {}, f ? f.kgCO2e.toString() : "—");
+      }},
+      { label: "Emissions (tCO₂e)", calc: true, render: (row) => {
+        const f = MOBILE.find(x => x.id === row.fuelId);
+        return el("span", {}, f ? fmt(tonnes((row.qty||0) * f.kgCO2e)) : "0");
+      }},
+    ],
+    onAdd: () => { state.s1.mobile.push({ fuelId: "gas_pass", desc: "New vehicle/fleet", qty: 0 }); render(); },
+    onDelete: i => { state.s1.mobile.splice(i,1); render(); },
+    addLabel: "Add mobile source",
+    subtotalLabel: "§ 1.02 SUBTOTAL · Mobile Combustion",
+    subtotalValue: tonnes(T.s1_mob),
+  }));
+  root.appendChild(blkMob);
+
+  /* — FUGITIVE EMISSIONS — */
+  const blkFug = el("div", { class: "cat-block settle" });
+  blkFug.appendChild(el("div", { class: "cat-head" },
+    el("div", {}, el("span", { class: "section-num" }, "§ 1.03"), " ",
+      el("span", { class: "title" }, "Fugitive Emissions")),
+    el("div", { class: "cat-tally" }, "Subtotal · ", el("b", {}, fmt(tonnes(T.s1_fug))), " tCO₂e")
+  ));
+  blkFug.appendChild(el("div", { class: "cat-description" },
+    "Unintentional releases — most commonly refrigerant top-ups from HVAC and process refrigeration. Reported as annual recharge × global-warming potential (AR5, 100-yr)."
+  ));
+  blkFug.appendChild(renderLedgerTable({
+    rows: state.s1.fugitive,
+    cols: [
+      { label: "Equipment / description", render: (row, i) =>
+        el("input", { value: row.desc, oninput: e => { state.s1.fugitive[i].desc = e.target.value; } })
+      },
+      { label: "Refrigerant", render: (row, i) => {
+        const sel = el("select");
+        REFRIGERANTS.forEach(r => {
+          const o = el("option", { value: r }, `${r}  (GWP ${GWP[r]})`);
+          if (r === row.refr) o.selected = true;
+          sel.appendChild(o);
+        });
+        sel.addEventListener("change", e => { state.s1.fugitive[i].refr = e.target.value; render(); });
+        return sel;
+      }},
+      { label: "Charge / leak (kg)", num: true, render: (row, i) =>
+        el("input", { type: "number", value: row.chargeKg, step: "any",
+          oninput: e => { state.s1.fugitive[i].chargeKg = parseFloat(e.target.value)||0; render(); } })
+      },
+      { label: "GWP (AR5)", num: true, render: (row) => el("span", {}, (GWP[row.refr]||0).toLocaleString()) },
+      { label: "Emissions (tCO₂e)", calc: true, render: (row) => el("span", {}, fmt(tonnes((row.chargeKg||0) * (GWP[row.refr]||0)))) },
+    ],
+    onAdd: () => { state.s1.fugitive.push({ refr: "R410A", desc: "New refrigerant source", chargeKg: 0 }); render(); },
+    onDelete: i => { state.s1.fugitive.splice(i,1); render(); },
+    addLabel: "Add fugitive source",
+    subtotalLabel: "§ 1.03 SUBTOTAL · Fugitive",
+    subtotalValue: tonnes(T.s1_fug),
+  }));
+  root.appendChild(blkFug);
+
+  /* — PROCESS EMISSIONS — */
+  const blkProc = el("div", { class: "cat-block settle" });
+  blkProc.appendChild(el("div", { class: "cat-head" },
+    el("div", {}, el("span", { class: "section-num" }, "§ 1.04"), " ",
+      el("span", { class: "title" }, "Process Emissions")),
+    el("div", { class: "cat-tally" }, "Subtotal · ", el("b", {}, fmt(tonnes(T.s1_proc))), " tCO₂e")
+  ));
+  blkProc.appendChild(el("div", { class: "cat-description" },
+    "Emissions from physical or chemical processes — e.g., calcination in cement, reduction of iron ore, electrolysis of alumina. Applies primarily to heavy industry; service-sector entities will usually report zero."
+  ));
+  blkProc.appendChild(renderLedgerTable({
+    rows: state.s1.process,
+    cols: [
+      { label: "Process / description", render: (row, i) =>
+        el("input", { value: row.desc||"", oninput: e => { state.s1.process[i].desc = e.target.value; } })
+      },
+      { label: "Process type", render: (row, i) => {
+        const sel = selectFromList(PROCESS, row.procId, "id", "name", "unit");
+        sel.addEventListener("change", e => { state.s1.process[i].procId = e.target.value; render(); });
+        return sel;
+      }},
+      { label: "Production qty", num: true, render: (row, i) =>
+        el("input", { type: "number", value: row.qty||0, step: "any",
+          oninput: e => { state.s1.process[i].qty = parseFloat(e.target.value)||0; render(); } })
+      },
+      { label: "Unit", render: (row) => {
+        const p = PROCESS.find(x => x.id === row.procId);
+        return el("span", {}, p ? p.unit : "—");
+      }},
+      { label: "Factor (kg CO₂e)", num: true, render: (row) => {
+        const p = PROCESS.find(x => x.id === row.procId);
+        return el("span", {}, p ? p.kgCO2e.toString() : "—");
+      }},
+      { label: "Emissions (tCO₂e)", calc: true, render: (row) => {
+        const p = PROCESS.find(x => x.id === row.procId);
+        return el("span", {}, p ? fmt(tonnes((row.qty||0)*p.kgCO2e)) : "0");
+      }},
+    ],
+    onAdd: () => { state.s1.process.push({ procId: "cement", desc: "New process source", qty: 0 }); render(); },
+    onDelete: i => { state.s1.process.splice(i,1); render(); },
+    addLabel: "Add process source",
+    subtotalLabel: "§ 1.04 SUBTOTAL · Process",
+    subtotalValue: tonnes(T.s1_proc),
+  }));
+  root.appendChild(blkProc);
+
+  /* Marginalia */
+  root.appendChild(el("div", { class: "marginalia settle" },
+    el("b", {}, "On biogenic CO₂· "),
+    "Combustion of biomass and biofuels produces biogenic CO₂, which under the GHG Protocol is reported separately from the main inventory. Emissions of fossil CH₄ and N₂O from biomass combustion remain in scope. Items above marked with † behave accordingly."
+  ));
+
+  return root;
+}
+
+/* ── SECTION: SCOPE 2 */
+function renderS2() {
+  const T = totals();
+  const root = el("div");
+
+  root.appendChild(el("div", { class: "section-head settle" },
+    el("div", {},
+      el("div", { class: "eyebrow" }, "Scope II · Indirect Energy"),
+      el("h2", { html: "<em>Imported</em> energy." })
+    ),
+    el("div", { class: "scope-key" },
+      el("b", {}, "Location-based · "), fmt(tonnes(T.s2_loc)), " tCO₂e · regional grid average.", el("br"),
+      el("b", {}, "Market-based · "), fmt(tonnes(T.s2_mkt)), " tCO₂e · contractual instruments (PPAs, RECs)."
+    )
+  ));
+
+  /* — PURCHASED ELECTRICITY — */
+  const blkE = el("div", { class: "cat-block settle" });
+  blkE.appendChild(el("div", { class: "cat-head" },
+    el("div", {}, el("span", { class: "section-num" }, "§ 2.01"), " ",
+      el("span", { class: "title" }, "Purchased Electricity")),
+    el("div", { class: "cat-tally" }, "Subtotal · ",
+      el("b", {}, fmt(tonnes(calcElectricity(state.s2.electricity, false)))), " tCO₂e ", "(location)")
+  ));
+  blkE.appendChild(el("div", { class: "cat-description" },
+    "Dual reporting per GHG Protocol Scope 2 Guidance. Set a per-site market-based factor (kg CO₂e/kWh) to credit Power Purchase Agreements or RECs — leave blank to default to the location-based grid factor."
+  ));
+  blkE.appendChild(renderLedgerTable({
+    rows: state.s2.electricity,
+    cols: [
+      { label: "Facility / description", render: (row, i) =>
+        el("input", { value: row.desc, oninput: e => { state.s2.electricity[i].desc = e.target.value; } })
+      },
+      { label: "Grid / region", render: (row, i) => {
+        const sel = selectFromObject(GRIDS, row.gridName);
+        sel.addEventListener("change", e => { state.s2.electricity[i].gridName = e.target.value; render(); });
+        return sel;
+      }},
+      { label: "Consumption (kWh)", num: true, render: (row, i) =>
+        el("input", { type: "number", value: row.kwh, step: "any",
+          oninput: e => { state.s2.electricity[i].kwh = parseFloat(e.target.value)||0; render(); } })
+      },
+      { label: "Loc factor", num: true, render: (row) =>
+        el("span", {}, (GRIDS[row.gridName] ?? 0.371).toFixed(3))
+      },
+      { label: "Mkt factor (opt)", num: true, render: (row, i) =>
+        el("input", { type: "number", value: row.mbMarket, step: "any", placeholder: "—",
+          oninput: e => { state.s2.electricity[i].mbMarket = e.target.value; render(); } })
+      },
+      { label: "Location · tCO₂e", calc: true, render: (row) =>
+        el("span", {}, fmt(tonnes((row.kwh||0) * (GRIDS[row.gridName] ?? 0.371))))
+      },
+      { label: "Market · tCO₂e", calc: true, render: (row) => {
+        const mb = row.mbMarket !== "" && row.mbMarket != null ? parseFloat(row.mbMarket) : (GRIDS[row.gridName] ?? 0.371);
+        return el("span", {}, fmt(tonnes((row.kwh||0) * mb)));
+      }},
+    ],
+    onAdd: () => { state.s2.electricity.push({ gridName: "United States — National Average", desc: "New facility", kwh: 0, mbMarket: "" }); render(); },
+    onDelete: i => { state.s2.electricity.splice(i,1); render(); },
+    addLabel: "Add purchased electricity",
+    subtotalLabel: "§ 2.01 SUBTOTAL · Electricity (Location)",
+    subtotalValue: tonnes(calcElectricity(state.s2.electricity, false)),
+  }));
+  root.appendChild(blkE);
+
+  /* — PURCHASED THERMAL — */
+  const blkT = el("div", { class: "cat-block settle" });
+  blkT.appendChild(el("div", { class: "cat-head" },
+    el("div", {}, el("span", { class: "section-num" }, "§ 2.02"), " ",
+      el("span", { class: "title" }, "Purchased Steam, Heat &amp; Cooling")),
+    el("div", { class: "cat-tally" }, "Subtotal · ", el("b", {}, fmt(tonnes(calcThermal(state.s2.thermal)))), " tCO₂e")
+  ));
+  blkT.appendChild(renderLedgerTable({
+    rows: state.s2.thermal,
+    cols: [
+      { label: "Description", render: (row, i) =>
+        el("input", { value: row.desc, oninput: e => { state.s2.thermal[i].desc = e.target.value; } })
+      },
+      { label: "Energy type", render: (row, i) => {
+        const sel = selectFromList(THERMAL, row.thermalId, "id", "name", "unit");
+        sel.addEventListener("change", e => { state.s2.thermal[i].thermalId = e.target.value; render(); });
+        return sel;
+      }},
+      { label: "Quantity", num: true, render: (row, i) =>
+        el("input", { type: "number", value: row.qty, step: "any",
+          oninput: e => { state.s2.thermal[i].qty = parseFloat(e.target.value)||0; render(); } })
+      },
+      { label: "Unit", render: (row) => {
+        const t = THERMAL.find(x => x.id === row.thermalId);
+        return el("span", {}, t ? t.unit : "—");
+      }},
+      { label: "Factor (kg CO₂e)", num: true, render: (row) => {
+        const t = THERMAL.find(x => x.id === row.thermalId);
+        return el("span", {}, t ? t.kgCO2e.toString() : "—");
+      }},
+      { label: "Emissions (tCO₂e)", calc: true, render: (row) => {
+        const t = THERMAL.find(x => x.id === row.thermalId);
+        return el("span", {}, t ? fmt(tonnes((row.qty||0)*t.kgCO2e)) : "0");
+      }},
+    ],
+    onAdd: () => { state.s2.thermal.push({ thermalId: "steam", desc: "New thermal source", qty: 0 }); render(); },
+    onDelete: i => { state.s2.thermal.splice(i,1); render(); },
+    addLabel: "Add purchased thermal energy",
+    subtotalLabel: "§ 2.02 SUBTOTAL · Thermal",
+    subtotalValue: tonnes(calcThermal(state.s2.thermal)),
+  }));
+  root.appendChild(blkT);
+
+  root.appendChild(el("div", { class: "marginalia settle" },
+    el("b", {}, "Dual reporting · "),
+    "The GHG Protocol Scope 2 Guidance (2015) requires reporting both location-based and market-based totals. Location uses regional grid averages; market uses contractual instruments (renewable energy certificates, power-purchase agreements, supplier-specific factors). For sites under a 100% renewable PPA, enter 0 in the market column."
+  ));
+
+  return root;
+}
+
+/* ── SECTION: SCOPE 3 */
+function renderS3() {
+  const T = totals();
+  const root = el("div");
+
+  root.appendChild(el("div", { class: "section-head settle" },
+    el("div", {},
+      el("div", { class: "eyebrow" }, "Scope III · Value-Chain Emissions"),
+      el("h2", { html: "<em>Everything else.</em>" })
+    ),
+    el("div", { class: "scope-key" },
+      el("b", {}, "Categories · "), "15 (per GHG Protocol Scope 3 Standard).", el("br"),
+      el("b", {}, "Methods · "), "Spend-based · activity-based · hybrid."
+    )
+  ));
+
+  /* Quick-jump nav for the 15 categories */
+  const jump = el("div", { class: "cat-block settle", style: "margin-bottom: 28px;" });
+  const jumpRow = el("div", { style: "display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px; background: var(--rule); border: var(--line);" });
+  S3_CATS.forEach(c => {
+    const v = T.s3Cats[c.num] || 0;
+    const btn = el("button", {
+      style: "padding: 10px 12px; text-align: left; background: var(--paper); transition: background 0.15s;",
+      onclick: () => { document.getElementById("s3-cat-" + c.num)?.scrollIntoView({ behavior: "smooth", block: "start" }); },
+      onmouseover: e => e.currentTarget.style.background = "var(--paper-deep)",
+      onmouseout: e => e.currentTarget.style.background = "var(--paper)",
+    },
+      el("div", { style: "font-family: var(--mono); font-size: 9px; letter-spacing: 0.14em; color: var(--ink-faint); text-transform: uppercase;" }, "Cat. " + String(c.num).padStart(2,"0")),
+      el("div", { style: "font-family: var(--display); font-style: italic; font-size: 13px; line-height: 1.2; margin: 2px 0 4px;" }, c.name),
+      el("div", { style: "font-family: var(--mono); font-size: 10px; color: var(--sienna-deep); font-variant-numeric: tabular-nums;" }, fmt(tonnes(v)) + " tCO₂e")
+    );
+    jumpRow.appendChild(btn);
+  });
+  jump.appendChild(jumpRow);
+  root.appendChild(jump);
+
+  /* Render each category */
+  S3_CATS.forEach(cat => {
+    const blk = el("div", { class: "cat-block settle", id: "s3-cat-" + cat.num });
+    const v = T.s3Cats[cat.num] || 0;
+    blk.appendChild(el("div", { class: "cat-head" },
+      el("div", {}, el("span", { class: "section-num" }, "§ 3." + String(cat.num).padStart(2,"0")), " ",
+        el("span", { class: "title" }, cat.name)),
+      el("div", { class: "cat-tally" }, "Subtotal · ", el("b", {}, fmt(tonnes(v))), " tCO₂e")
+    ));
+    blk.appendChild(el("div", { class: "cat-description" }, cat.desc));
+
+    /* Add-row dropdown — pick a method */
+    const addBar = el("div", { style: "display: flex; gap: 8px; align-items: center; margin-bottom: 6px;" });
+    const methodSel = el("select", { style: "max-width: 220px; border-bottom: var(--hair);" },
+      el("option", { value: "spend" }, "Method · Spend-based"),
+      el("option", { value: "travel" }, "Method · Travel / transport"),
+      el("option", { value: "waste" }, "Method · Waste"),
+      el("option", { value: "custom" }, "Method · Custom factor"),
+    );
+    addBar.appendChild(methodSel);
+    addBar.appendChild(el("button", { class: "row-add", style: "margin: 0;", onclick: () => {
+      const k = methodSel.value;
+      if (k === "spend")  state.s3[cat.num].push({ kind:"spend",  category:"Other purchased goods", desc:"New entry", spend: 0 });
+      if (k === "travel") state.s3[cat.num].push({ kind:"travel", travelId:"air_sh", desc:"New entry", qty: 0 });
+      if (k === "waste")  state.s3[cat.num].push({ kind:"waste",  wasteId:"landfill_mixed", desc:"New entry", qty: 0 });
+      if (k === "custom") state.s3[cat.num].push({ kind:"custom", desc:"Custom entry", qty: 0, kgCO2ePerUnit: 0, unit: "unit" });
+      render();
+    }}, "Add line"));
+
+    if (state.s3[cat.num].length === 0) {
+      blk.appendChild(addBar);
+      blk.appendChild(el("div", { style: "font-family: var(--display); font-style: italic; color: var(--ink-faint); padding: 12px 4px; font-size: 13px;" },
+        "No entries recorded. Select a calculation method above and add a line item, or apply an industry template from the sidebar."
+      ));
+    } else {
+      const tbl = el("table", { class: "ledger-table" });
+      const thead = el("thead");
+      thead.appendChild(el("tr", {},
+        el("th", {}, "Method"),
+        el("th", {}, "Description"),
+        el("th", {}, "Activity / Spend"),
+        el("th", { class: "num" }, "Quantity"),
+        el("th", {}, "Unit"),
+        el("th", { class: "num" }, "Factor"),
+        el("th", { class: "num" }, "Emissions (tCO₂e)"),
+        el("th", {}, "")
+      ));
+      tbl.appendChild(thead);
+      const tbody = el("tbody");
+      state.s3[cat.num].forEach((row, i) => {
+        const tr = el("tr");
+        /* method label */
+        const methodCell = el("td", {}, el("span", { style: "font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.14em; color: var(--ink-faint);" },
+          row.kind === "spend" ? "Spend" : row.kind === "travel" ? "Travel" : row.kind === "waste" ? "Waste" : "Custom"));
+        tr.appendChild(methodCell);
+        /* description */
+        tr.appendChild(el("td", {},
+          el("input", { value: row.desc||"", oninput: e => { state.s3[cat.num][i].desc = e.target.value; } })
+        ));
+        /* category selector */
+        let activityCell;
+        if (row.kind === "spend") {
+          const s = el("select");
+          Object.keys(SPEND).forEach(k => {
+            const o = el("option", { value: k }, k);
+            if (k === row.category) o.selected = true;
+            s.appendChild(o);
+          });
+          s.addEventListener("change", e => { state.s3[cat.num][i].category = e.target.value; render(); });
+          activityCell = el("td", {}, s);
+        } else if (row.kind === "travel") {
+          const s = selectFromList(TRAVEL, row.travelId, "id", "name", "unit");
+          s.addEventListener("change", e => { state.s3[cat.num][i].travelId = e.target.value; render(); });
+          activityCell = el("td", {}, s);
+        } else if (row.kind === "waste") {
+          const s = selectFromList(WASTE, row.wasteId, "id", "name", "unit");
+          s.addEventListener("change", e => { state.s3[cat.num][i].wasteId = e.target.value; render(); });
+          activityCell = el("td", {}, s);
+        } else {
+          activityCell = el("td", {}, el("input", { value: row.unit||"unit", placeholder: "unit",
+            oninput: e => { state.s3[cat.num][i].unit = e.target.value; } }));
+        }
+        tr.appendChild(activityCell);
+        /* quantity */
+        const qtyVal = row.kind === "spend" ? row.spend : row.qty;
+        tr.appendChild(el("td", { class: "num" },
+          el("input", { type: "number", value: qtyVal||0, step: "any",
+            oninput: e => {
+              const v = parseFloat(e.target.value)||0;
+              if (row.kind === "spend") state.s3[cat.num][i].spend = v; else state.s3[cat.num][i].qty = v;
+              render();
+            } })
+        ));
+        /* unit */
+        let unitTxt = "—";
+        if (row.kind === "spend") unitTxt = "USD";
+        else if (row.kind === "travel") unitTxt = (TRAVEL.find(x=>x.id===row.travelId)||{}).unit || "—";
+        else if (row.kind === "waste") unitTxt = (WASTE.find(x=>x.id===row.wasteId)||{}).unit || "—";
+        else unitTxt = row.unit || "unit";
+        tr.appendChild(el("td", {}, unitTxt));
+        /* factor */
+        let factorVal = 0;
+        if (row.kind === "spend") factorVal = SPEND[row.category] ?? 0.45;
+        else if (row.kind === "travel") factorVal = (TRAVEL.find(x=>x.id===row.travelId)||{}).kgCO2e ?? 0;
+        else if (row.kind === "waste") factorVal = (WASTE.find(x=>x.id===row.wasteId)||{}).kgCO2e ?? 0;
+        else factorVal = row.kgCO2ePerUnit ?? 0;
+        if (row.kind === "custom") {
+          tr.appendChild(el("td", { class: "num" },
+            el("input", { type: "number", value: row.kgCO2ePerUnit||0, step: "any",
+              oninput: e => { state.s3[cat.num][i].kgCO2ePerUnit = parseFloat(e.target.value)||0; render(); } })
+          ));
+        } else {
+          tr.appendChild(el("td", { class: "num" }, factorVal.toString()));
+        }
+        /* emissions */
+        tr.appendChild(el("td", { class: "calc" }, fmt(tonnes(calcS3Row(row)))));
+        /* delete */
+        tr.appendChild(el("td", {}, el("button", { class: "row-delete", onclick: () => { state.s3[cat.num].splice(i,1); render(); } }, "×")));
+        tbody.appendChild(tr);
+      });
+      tbl.appendChild(tbody);
+      blk.appendChild(tbl);
+      blk.appendChild(addBar);
+      blk.appendChild(el("div", { class: "cat-subtotal" },
+        el("span", {}, "§ 3." + String(cat.num).padStart(2,"0") + " SUBTOTAL · " + cat.name),
+        el("span", { class: "value" }, fmt(tonnes(v)), el("span", { class: "unit" }, "tCO₂e"))
+      ));
+    }
+    root.appendChild(blk);
+  });
+
+  return root;
+}
+
+/* ── SECTION: DASHBOARD */
+function renderDash() {
+  const T = totals();
+  const root = el("div");
+
+  root.appendChild(el("div", { class: "section-head settle" },
+    el("div", {},
+      el("div", { class: "eyebrow" }, "Section IV · Executive Summary"),
+      el("h2", { html: "The <em>total picture.</em>" })
+    ),
+    el("div", { class: "scope-key" },
+      el("b", {}, "Verification status · "), "Internal · unverified.", el("br"),
+      el("b", {}, "Report basis · "), "GHG Protocol Corporate Standard · Operational Control."
+    )
+  ));
+
+  /* Intensity metrics */
+  const intGrid = el("div", { class: "intensity-grid" });
+  const total_t = tonnes(T.grand_loc);
+  const intensities = [
+    { lbl: "Total · location-based", v: fmt(total_t), u: "tCO₂e / yr" },
+    { lbl: "Total · market-based",   v: fmt(tonnes(T.grand_mkt)), u: "tCO₂e / yr" },
+    { lbl: "Per employee",           v: state.org.headcount ? fmt(total_t / state.org.headcount) : "—", u: "tCO₂e / FTE" },
+    { lbl: "Per million USD revenue",v: state.org.revenue ? fmt(total_t / state.org.revenue) : "—", u: "tCO₂e / M USD" },
+    { lbl: "Per m² floor area",      v: state.org.area ? fmt((total_t*1000) / state.org.area) : "—", u: "kgCO₂e / m²" },
+    { lbl: "Scope 1 share",          v: total_t ? fmt(100 * tonnes(T.s1) / total_t, 1) : "—", u: "% of total" },
+    { lbl: "Scope 2 share (loc.)",   v: total_t ? fmt(100 * tonnes(T.s2_loc) / total_t, 1) : "—", u: "% of total" },
+    { lbl: "Scope 3 share",          v: total_t ? fmt(100 * tonnes(T.s3) / total_t, 1) : "—", u: "% of total" },
+  ];
+  intensities.forEach(ix => {
+    intGrid.appendChild(el("div", { class: "intensity-card settle" },
+      el("div", { class: "lbl" }, ix.lbl),
+      el("div", { class: "v" }, ix.v),
+      el("div", { class: "u" }, ix.u),
+    ));
+  });
+  root.appendChild(intGrid);
+
+  /* Scope distribution + top sources */
+  const dashGrid = el("div", { class: "dash-grid" });
+
+  /* Donut */
+  const donutCard = el("div", { class: "dash-card settle" });
+  donutCard.appendChild(el("div", { class: "card-eyebrow" }, "Composition"));
+  donutCard.appendChild(el("div", { class: "card-title", html: "Emissions by <em>scope</em>." }));
+  donutCard.appendChild(el("div", { class: "card-sub" }, "Location-based total · all three scopes, in tCO₂e."));
+  const donutWrap = el("div", { class: "donut-wrap" });
+  donutWrap.appendChild(buildDonut([
+    { name: "Scope 1", v: tonnes(T.s1),     color: "var(--scope1)" },
+    { name: "Scope 2", v: tonnes(T.s2_loc), color: "var(--scope2)" },
+    { name: "Scope 3", v: tonnes(T.s3),     color: "var(--scope3)" },
+  ]));
+  const legend = el("div", { class: "donut-legend" });
+  [
+    { name: "Scope 1 · Direct",          v: tonnes(T.s1),     color: "var(--scope1)" },
+    { name: "Scope 2 · Energy (loc.)",   v: tonnes(T.s2_loc), color: "var(--scope2)" },
+    { name: "Scope 3 · Value chain",     v: tonnes(T.s3),     color: "var(--scope3)" },
+  ].forEach(seg => {
+    legend.appendChild(el("div", { class: "leg" },
+      el("div", { class: "swatch", style: "background:" + seg.color }),
+      el("div", { class: "name" }, seg.name),
+      el("div", { class: "v" }, fmt(seg.v)),
+      el("div", { class: "p" }, total_t ? (100 * seg.v / total_t).toFixed(1) + "%" : "—")
+    ));
+  });
+  donutWrap.appendChild(legend);
+  donutCard.appendChild(donutWrap);
+  dashGrid.appendChild(donutCard);
+
+  /* Top sources */
+  const topCard = el("div", { class: "dash-card settle" });
+  topCard.appendChild(el("div", { class: "card-eyebrow" }, "Concentration"));
+  topCard.appendChild(el("div", { class: "card-title", html: "Top sources, <em>ranked.</em>" }));
+  topCard.appendChild(el("div", { class: "card-sub" }, "All scopes combined. Larger sources first."));
+  const sources = collectSources();
+  const maxV = Math.max(...sources.slice(0, 10).map(s => s.v), 1);
+  const hbar = el("div", { class: "hbar-chart" });
+  sources.slice(0, 10).forEach(s => {
+    hbar.appendChild(el("div", { class: "hbar-row" },
+      el("div", { class: "label", title: s.label }, s.label),
+      el("div", { class: "bar-track" },
+        el("div", { class: "bar-fill s" + s.scope, style: `width: ${(s.v / maxV * 100).toFixed(1)}%` })
+      ),
+      el("div", { class: "val" }, fmt(tonnes(s.v)))
+    ));
+  });
+  topCard.appendChild(hbar);
+  dashGrid.appendChild(topCard);
+
+  /* YoY card (full width) — preview */
+  const yoyCard = el("div", { class: "dash-card yoy-card settle" });
+  yoyCard.appendChild(el("div", { class: "card-eyebrow" }, "Trajectory"));
+  yoyCard.appendChild(el("div", { class: "card-title", html: "Inventory <em>over time.</em>" }));
+  yoyCard.appendChild(el("div", { class: "card-sub" }, "Save a year snapshot from the sidebar to begin building a trend. Saved snapshots persist in this session."));
+  yoyCard.appendChild(buildYoYChart());
+  dashGrid.appendChild(yoyCard);
+
+  root.appendChild(dashGrid);
+
+  /* Scope-3 breakdown */
+  const s3Card = el("div", { class: "dash-card settle" });
+  s3Card.appendChild(el("div", { class: "card-eyebrow" }, "Scope 3 Breakdown"));
+  s3Card.appendChild(el("div", { class: "card-title", html: "Value-chain by <em>category.</em>" }));
+  s3Card.appendChild(el("div", { class: "card-sub" }, "All 15 categories at a glance."));
+  const s3Bar = el("div", { class: "hbar-chart" });
+  const maxS3 = Math.max(...S3_CATS.map(c => T.s3Cats[c.num] || 0), 1);
+  S3_CATS.forEach(c => {
+    const v = T.s3Cats[c.num] || 0;
+    s3Bar.appendChild(el("div", { class: "hbar-row" },
+      el("div", { class: "label", title: c.name }, String(c.num).padStart(2,"0") + " · " + c.name),
+      el("div", { class: "bar-track" },
+        el("div", { class: "bar-fill s3", style: `width: ${(v / maxS3 * 100).toFixed(1)}%` })
+      ),
+      el("div", { class: "val" }, fmt(tonnes(v)))
+    ));
+  });
+  s3Card.appendChild(s3Bar);
+  root.appendChild(s3Card);
+
+  return root;
+}
+
+/* Collect all individual sources for the top-N chart */
+function collectSources() {
+  const list = [];
+  state.s1.stationary.forEach(r => {
+    const f = STATIONARY.find(x=>x.id===r.fuelId); if (!f) return;
+    list.push({ label: r.desc + " · " + f.name, v: (r.qty||0)*f.kgCO2e, scope: 1 });
+  });
+  state.s1.mobile.forEach(r => {
+    const f = MOBILE.find(x=>x.id===r.fuelId); if (!f) return;
+    list.push({ label: r.desc + " · " + f.name, v: (r.qty||0)*f.kgCO2e, scope: 1 });
+  });
+  state.s1.fugitive.forEach(r => {
+    list.push({ label: r.desc + " · " + r.refr, v: (r.chargeKg||0)*(GWP[r.refr]||0), scope: 1 });
+  });
+  state.s1.process.forEach(r => {
+    const p = PROCESS.find(x=>x.id===r.procId); if (!p) return;
+    list.push({ label: r.desc + " · " + p.name, v: (r.qty||0)*p.kgCO2e, scope: 1 });
+  });
+  state.s2.electricity.forEach(r => {
+    const ef = GRIDS[r.gridName] ?? 0.371;
+    list.push({ label: r.desc + " · electricity", v: (r.kwh||0)*ef, scope: 2 });
+  });
+  state.s2.thermal.forEach(r => {
+    const t = THERMAL.find(x=>x.id===r.thermalId); if (!t) return;
+    list.push({ label: r.desc + " · " + t.name, v: (r.qty||0)*t.kgCO2e, scope: 2 });
+  });
+  S3_CATS.forEach(c => {
+    state.s3[c.num].forEach(r => {
+      list.push({ label: "Cat " + c.num + " · " + (r.desc||""), v: calcS3Row(r), scope: 3 });
+    });
+  });
+  return list.filter(x => x.v > 0).sort((a,b) => b.v - a.v);
+}
+
+/* SVG Donut */
+function buildDonut(segments) {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 100 100");
+  svg.setAttribute("class", "donut");
+  const cx = 50, cy = 50, r = 38;
+  const total = segments.reduce((s,x) => s+x.v, 0) || 1;
+  let cumul = 0;
+  segments.forEach(seg => {
+    const startA = cumul / total * 2 * Math.PI - Math.PI/2;
+    cumul += seg.v;
+    const endA   = cumul / total * 2 * Math.PI - Math.PI/2;
+    const large = (endA - startA) > Math.PI ? 1 : 0;
+    const x1 = cx + r * Math.cos(startA), y1 = cy + r * Math.sin(startA);
+    const x2 = cx + r * Math.cos(endA),   y2 = cy + r * Math.sin(endA);
+    const path = document.createElementNS(ns, "path");
+    path.setAttribute("d", `M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${large} 1 ${x2} ${y2} Z`);
+    path.setAttribute("fill", seg.color);
+    svg.appendChild(path);
+  });
+  /* inner hole */
+  const inner = document.createElementNS(ns, "circle");
+  inner.setAttribute("cx", cx); inner.setAttribute("cy", cy);
+  inner.setAttribute("r", "22");
+  inner.setAttribute("fill", "var(--paper)");
+  svg.appendChild(inner);
+  /* center label */
+  const txt = document.createElementNS(ns, "text");
+  txt.setAttribute("x", cx); txt.setAttribute("y", cy - 2);
+  txt.setAttribute("text-anchor", "middle");
+  txt.setAttribute("font-family", "Fraunces");
+  txt.setAttribute("font-size", "10");
+  txt.setAttribute("font-style", "italic");
+  txt.setAttribute("fill", "var(--ink-faint)");
+  txt.textContent = "total";
+  svg.appendChild(txt);
+  const num = document.createElementNS(ns, "text");
+  num.setAttribute("x", cx); num.setAttribute("y", cy + 8);
+  num.setAttribute("text-anchor", "middle");
+  num.setAttribute("font-family", "JetBrains Mono");
+  num.setAttribute("font-size", "9");
+  num.setAttribute("fill", "var(--ink)");
+  num.textContent = fmt(total) + " tCO₂e";
+  svg.appendChild(num);
+  return svg;
+}
+
+/* SVG Year-over-Year chart */
+function buildYoYChart() {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("class", "yoy-svg");
+  svg.setAttribute("viewBox", "0 0 800 280");
+  svg.setAttribute("preserveAspectRatio", "none");
+
+  const T = totals();
+  const points = [...state.history];
+  /* virtual current */
+  points.push({ year: state.org.year, s1: tonnes(T.s1), s2: tonnes(T.s2_loc), s3: tonnes(T.s3), grand: tonnes(T.grand_loc) });
+
+  const sorted = points.sort((a,b) => a.year - b.year);
+  if (sorted.length < 1) return svg;
+
+  const maxV = Math.max(...sorted.map(p => p.grand), 1);
+  const padL = 60, padR = 30, padT = 20, padB = 40;
+  const w = 800 - padL - padR;
+  const h = 280 - padT - padB;
+  const xStep = sorted.length > 1 ? w / (sorted.length - 1) : 0;
+
+  /* grid lines */
+  for (let i = 0; i <= 4; i++) {
+    const y = padT + (h * i / 4);
+    const line = document.createElementNS(ns, "line");
+    line.setAttribute("x1", padL); line.setAttribute("x2", padL + w);
+    line.setAttribute("y1", y); line.setAttribute("y2", y);
+    line.setAttribute("stroke", "var(--rule)"); line.setAttribute("stroke-width", "0.5");
+    svg.appendChild(line);
+    const lab = document.createElementNS(ns, "text");
+    lab.setAttribute("x", padL - 8); lab.setAttribute("y", y + 4);
+    lab.setAttribute("font-family", "JetBrains Mono"); lab.setAttribute("font-size", "9");
+    lab.setAttribute("text-anchor", "end"); lab.setAttribute("fill", "var(--ink-faint)");
+    lab.textContent = fmt(maxV * (1 - i/4), 0);
+    svg.appendChild(lab);
+  }
+
+  /* stacked areas */
+  const colors = { s1: "#a8462a", s2: "#c9923a", s3: "#1d3b2a" };
+  ["s3", "s2", "s1"].forEach((k, idx) => {
+    if (sorted.length < 2) return;
+    let d = "";
+    /* stacked: cumulative top */
+    sorted.forEach((p, i) => {
+      const x = padL + i * xStep;
+      let top = 0;
+      if (k === "s3") top = p.s3;
+      if (k === "s2") top = p.s3 + p.s2;
+      if (k === "s1") top = p.s3 + p.s2 + p.s1;
+      const y = padT + h - (top / maxV) * h;
+      d += (i === 0 ? "M" : "L") + ` ${x} ${y} `;
+    });
+    /* close to bottom */
+    [...sorted].reverse().forEach((p, i) => {
+      const ridx = sorted.length - 1 - i;
+      const x = padL + ridx * xStep;
+      let bottom = 0;
+      if (k === "s3") bottom = 0;
+      if (k === "s2") bottom = p.s3;
+      if (k === "s1") bottom = p.s3 + p.s2;
+      const y = padT + h - (bottom / maxV) * h;
+      d += `L ${x} ${y} `;
+    });
+    d += "Z";
+    const path = document.createElementNS(ns, "path");
+    path.setAttribute("d", d);
+    path.setAttribute("fill", colors[k]);
+    path.setAttribute("opacity", "0.88");
+    svg.appendChild(path);
+  });
+
+  /* line on top */
+  if (sorted.length > 1) {
+    let line = "";
+    sorted.forEach((p, i) => {
+      const x = padL + i * xStep;
+      const y = padT + h - (p.grand / maxV) * h;
+      line += (i === 0 ? "M" : "L") + ` ${x} ${y} `;
+    });
+    const lp = document.createElementNS(ns, "path");
+    lp.setAttribute("d", line);
+    lp.setAttribute("fill", "none");
+    lp.setAttribute("stroke", "var(--ink)");
+    lp.setAttribute("stroke-width", "1.5");
+    svg.appendChild(lp);
+  }
+
+  /* points + labels */
+  sorted.forEach((p, i) => {
+    const x = padL + i * xStep;
+    const y = padT + h - (p.grand / maxV) * h;
+    const c = document.createElementNS(ns, "circle");
+    c.setAttribute("cx", x); c.setAttribute("cy", y); c.setAttribute("r", "4");
+    c.setAttribute("fill", "var(--paper)"); c.setAttribute("stroke", "var(--ink)"); c.setAttribute("stroke-width", "1.5");
+    svg.appendChild(c);
+    const lbl = document.createElementNS(ns, "text");
+    lbl.setAttribute("x", x); lbl.setAttribute("y", 280 - padB + 18);
+    lbl.setAttribute("text-anchor", "middle");
+    lbl.setAttribute("font-family", "JetBrains Mono"); lbl.setAttribute("font-size", "10");
+    lbl.setAttribute("fill", "var(--ink)");
+    lbl.textContent = p.year;
+    svg.appendChild(lbl);
+    const tot = document.createElementNS(ns, "text");
+    tot.setAttribute("x", x); tot.setAttribute("y", y - 10);
+    tot.setAttribute("text-anchor", "middle");
+    tot.setAttribute("font-family", "Fraunces"); tot.setAttribute("font-size", "11");
+    tot.setAttribute("font-style", "italic");
+    tot.setAttribute("fill", "var(--ink)");
+    tot.textContent = fmt(p.grand);
+    svg.appendChild(tot);
+  });
+
+  return svg;
+}
+
+/* ── SECTION: YEAR OVER YEAR */
+function renderYoY() {
+  const root = el("div");
+  root.appendChild(el("div", { class: "section-head settle" },
+    el("div", {},
+      el("div", { class: "eyebrow" }, "Section V · Trajectory"),
+      el("h2", { html: "<em>Year</em> over year." })
+    ),
+    el("div", { class: "scope-key" },
+      el("b", {}, "Snapshots saved · "), state.history.length.toString(), el("br"),
+      el("b", {}, "Save the current inventory · "), "from the sidebar instrument."
+    )
+  ));
+
+  const card = el("div", { class: "dash-card settle" });
+  card.appendChild(el("div", { class: "card-eyebrow" }, "Inventory Trajectory"));
+  card.appendChild(el("div", { class: "card-title", html: "All scopes, <em>stacked.</em>" }));
+  card.appendChild(el("div", { class: "card-sub" }, "Each snapshot freezes the current inventory under its reporting year. Edit the year in the masthead before saving."));
+  card.appendChild(buildYoYChart());
+  root.appendChild(card);
+
+  /* History table */
+  const histCard = el("div", { class: "dash-card settle", style: "margin-top: 24px;" });
+  histCard.appendChild(el("div", { class: "card-eyebrow" }, "Snapshots"));
+  histCard.appendChild(el("div", { class: "card-title", html: "Saved <em>inventories.</em>" }));
+  if (state.history.length === 0) {
+    histCard.appendChild(el("div", { style: "font-family: var(--display); font-style: italic; color: var(--ink-faint); padding: 16px 0; font-size: 14px;" },
+      "No snapshots yet. Use ‘Save Year Snapshot’ in the sidebar to capture the current inventory."
+    ));
+  } else {
+    const tbl = el("table", { class: "ledger-table", style: "margin-top: 14px;" });
+    const thead = el("thead"); thead.appendChild(el("tr", {},
+      el("th", {}, "Year"),
+      el("th", { class: "num" }, "Scope 1"),
+      el("th", { class: "num" }, "Scope 2 (loc)"),
+      el("th", { class: "num" }, "Scope 3"),
+      el("th", { class: "num" }, "Total"),
+      el("th", { class: "num" }, "Δ vs prev"),
+      el("th", {}, "")
+    ));
+    tbl.appendChild(thead);
+    const tbody = el("tbody");
+    const sorted = [...state.history].sort((a,b)=>a.year-b.year);
+    sorted.forEach((snap, i) => {
+      const prev = i > 0 ? sorted[i-1].grand : null;
+      const delta = prev != null ? ((snap.grand - prev) / prev * 100) : null;
+      const dStr = delta == null ? "—" : (delta > 0 ? "+" : "") + delta.toFixed(1) + "%";
+      tbody.appendChild(el("tr", {},
+        el("td", { class: "num", style: "font-family: var(--display); font-size: 18px; font-style: italic;" }, snap.year.toString()),
+        el("td", { class: "num" }, fmt(snap.s1)),
+        el("td", { class: "num" }, fmt(snap.s2)),
+        el("td", { class: "num" }, fmt(snap.s3)),
+        el("td", { class: "calc" }, fmt(snap.grand)),
+        el("td", { class: "num", style: `color: ${delta == null ? 'inherit' : delta > 0 ? 'var(--sienna)' : 'var(--forest)'};` }, dStr),
+        el("td", {}, el("button", { class: "row-delete", title: "Delete snapshot",
+          onclick: () => {
+            const idx = state.history.findIndex(h => h === snap || (h.year === snap.year && h.grand === snap.grand));
+            if (idx >= 0) state.history.splice(idx, 1); render();
+          }
+        }, "×"))
+      ));
+    });
+    tbl.appendChild(tbody);
+    histCard.appendChild(tbl);
+  }
+  root.appendChild(histCard);
+
+  return root;
+}
+
+/* ── SECTION: METHODOLOGY */
+function renderMethod() {
+  const root = el("div");
+  root.appendChild(el("div", { class: "section-head settle" },
+    el("div", {},
+      el("div", { class: "eyebrow" }, "Section VI · Methodology &amp; References"),
+      el("h2", { html: "<em>How</em> we count." })
+    ),
+    el("div", { class: "scope-key" },
+      el("b", {}, "Standards · "), "WRI/WBCSD GHG Protocol · ISO 14064-1 · IPCC AR5.", el("br"),
+      el("b", {}, "Factors · "), "EPA · IEA · DEFRA · IPCC."
+    )
+  ));
+
+  const grid = el("div", { class: "method-grid" });
+
+  const c1 = el("div", { class: "method-card settle" });
+  c1.appendChild(el("h3", {}, "On boundary &amp; consolidation"));
+  c1.appendChild(el("p", {}, "Inventories follow the operational-control approach — emissions are 100% accounted for any operation over which the reporting entity has full authority to introduce and implement its operating policies. The equity-share approach is supported on request."));
+  c1.appendChild(el("p", {}, "The GHG Protocol does not require Scope 3 categories to be reported individually if a category is deemed non-relevant; rationale is documented per category."));
+  grid.appendChild(c1);
+
+  const c2 = el("div", { class: "method-card settle" });
+  c2.appendChild(el("h3", {}, "Gases &amp; global-warming potentials"));
+  c2.appendChild(el("p", {}, "Seven Kyoto gases are accounted: CO₂, CH₄, N₂O, HFCs, PFCs, SF₆, and NF₃. Conversion to CO₂-equivalent uses IPCC AR5 100-year GWPs without climate-carbon feedbacks, consistent with the GHG Protocol's preferred default."));
+  const gt = el("table", { class: "gas-table" });
+  [
+    ["CO₂",1], ["CH₄",28], ["N₂O",265], ["HFC-134a",1300], ["HFC-410A",1924],
+    ["HFC-404A",3943], ["SF₆",23500], ["NF₃",16100], ["CF₄",6630]
+  ].forEach(([g, v]) => {
+    gt.appendChild(el("tr", {}, el("td", {}, g), el("td", {}, v.toLocaleString())));
+  });
+  c2.appendChild(gt);
+  grid.appendChild(c2);
+
+  const c3 = el("div", { class: "method-card settle" });
+  c3.appendChild(el("h3", {}, "On dual-reporting Scope 2"));
+  c3.appendChild(el("p", {}, "Per the 2015 Scope 2 Guidance, all reporters disclose two parallel totals: a location-based number using regional grid averages, and a market-based number reflecting contractual instruments (RECs, GOs, PPAs)."));
+  c3.appendChild(el("p", {}, "Where no contractual instrument exists, the market-based total defaults to a residual-mix factor; in this instrument it falls back to the location factor unless explicitly overridden in the Scope 2 worksheet."));
+  grid.appendChild(c3);
+
+  const c4 = el("div", { class: "method-card settle" });
+  c4.appendChild(el("h3", {}, "Scope 3 methods"));
+  c4.appendChild(el("p", {}, "Three methods are supported per the Scope 3 Standard: spend-based (USD × EEIO factor), activity-based (physical units × factor), and hybrid. Each line carries a method tag for downstream auditing."));
+  c4.appendChild(el("p", {}, "Spend factors are derived from US EEIO v2.0; activity factors from DEFRA 2024 and EPA Emission Factors for GHG Inventories (April 2024)."));
+  grid.appendChild(c4);
+
+  const c5 = el("div", { class: "method-card settle" });
+  c5.appendChild(el("h3", {}, "Data quality &amp; uncertainty"));
+  c5.appendChild(el("p", {}, "Activity-based methods generally carry lower uncertainty than spend-based estimates. As a rule of thumb: ±5% for metered fuel and electricity; ±15-25% for activity-based travel; ±30-50% for spend-based purchasing."));
+  c5.appendChild(el("p", {}, "For Scope 3 categories 1, 2 and 11, supplier-specific factors are strongly preferred where available."));
+  grid.appendChild(c5);
+
+  const c6 = el("div", { class: "method-card settle" });
+  c6.appendChild(el("h3", {}, "On biogenic carbon"));
+  c6.appendChild(el("p", {}, "CO₂ released from biological sources (biomass combustion, biogas, biofuels) is reported separately from the main inventory total under the GHG Protocol — though CH₄ and N₂O from combustion of biofuels remain in scope."));
+  c6.appendChild(el("p", {}, "Items marked with † elsewhere in this instrument are treated accordingly."));
+  grid.appendChild(c6);
+
+  root.appendChild(grid);
+
+  return root;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   ASIDE / SUMMARY RENDERER
+   ═══════════════════════════════════════════════════════════════════════ */
+function renderAside() {
+  const T = totals();
+  const total = tonnes(T.grand_loc);
+  $("#grandTotal").innerHTML = `${fmt(total)}<small>Tonnes CO₂-equivalent (location-based)</small>`;
+  $("#grandSince").innerHTML = `Market-based total · <i>${fmt(tonnes(T.grand_mkt))}</i> tCO₂e`;
+
+  const stack = $("#stackBar");
+  const tot = T.s1 + T.s2_loc + T.s3 || 1;
+  stack.children[0].style.width = (T.s1 / tot * 100) + "%";
+  stack.children[1].style.width = (T.s2_loc / tot * 100) + "%";
+  stack.children[2].style.width = (T.s3 / tot * 100) + "%";
+
+  const pills = $("#scopePills");
+  pills.innerHTML = "";
+  [
+    { name: "Scope 1 · Direct",    v: tonnes(T.s1),     color: "var(--scope1)" },
+    { name: "Scope 2 · Energy",    v: tonnes(T.s2_loc), color: "var(--scope2)" },
+    { name: "Scope 3 · Value chain", v: tonnes(T.s3),   color: "var(--scope3)" },
+  ].forEach(seg => {
+    pills.appendChild(el("div", { class: "scope-pill" },
+      el("div", { class: "swatch", style: "background:" + seg.color }),
+      el("div", { class: "name" }, seg.name),
+      el("div", { class: "amount" }, fmt(seg.v)),
+      el("div", { class: "pct" }, total ? (100 * seg.v / total).toFixed(1) + "%" : "—")
+    ));
+  });
+
+  const intBlk = $("#intensityBlock");
+  intBlk.innerHTML = "";
+  const intensities = [
+    ["per FTE",        state.org.headcount ? (total / state.org.headcount) : null, "tCO₂e"],
+    ["per M USD rev.", state.org.revenue ? (total / state.org.revenue) : null,     "tCO₂e"],
+    ["per m² area",    state.org.area ? (total * 1000 / state.org.area) : null,    "kgCO₂e"],
+  ];
+  intensities.forEach(([l, v, u]) => {
+    intBlk.appendChild(el("div", { class: "intensity-row" },
+      el("span", { class: "label" }, l),
+      el("span", { class: "val" }, v == null ? "—" : fmt(v) + " " + u)
+    ));
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   ROOT RENDERER
+   ═══════════════════════════════════════════════════════════════════════ */
+function render() {
+  /* Sync org inputs */
+  state.org.name = $("#orgName").value;
+  state.org.sector = $("#orgSector").value;
+  state.org.year = parseInt($("#orgYear").value) || 2025;
+  state.org.headcount = parseInt($("#orgHeadcount").value) || 0;
+  state.org.revenue = parseFloat($("#orgRevenue").value) || 0;
+  state.org.area = parseFloat($("#orgArea").value) || 0;
+
+  const root = $("#ledger");
+  root.innerHTML = "";
+
+  switch (state.section) {
+    case "s1":     root.appendChild(renderS1());     break;
+    case "s2":     root.appendChild(renderS2());     break;
+    case "s3":     root.appendChild(renderS3());     break;
+    case "dash":   root.appendChild(renderDash());   break;
+    case "yoy":    root.appendChild(renderYoY());    break;
+    case "method": root.appendChild(renderMethod()); break;
+  }
+
+  /* Sync nav */
+  document.querySelectorAll(".nav button").forEach(b => {
+    b.classList.toggle("active", b.dataset.section === state.section);
+  });
+
+  renderAside();
+
+  $("#lastUpd").textContent = "Compiled · " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   EVENTS
+   ═══════════════════════════════════════════════════════════════════════ */
+document.querySelectorAll(".nav button").forEach(b => {
+  b.addEventListener("click", () => { state.section = b.dataset.section; render(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+});
+["orgName","orgSector","orgYear","orgHeadcount","orgRevenue","orgArea"].forEach(id => {
+  document.getElementById(id).addEventListener("input", render);
+  document.getElementById(id).addEventListener("change", render);
+});
+
+/* ── Snapshot */
+$("#actSnapshot").addEventListener("click", () => {
+  const T = totals();
+  const yr = state.org.year;
+  const existing = state.history.findIndex(h => h.year === yr);
+  const snap = {
+    year: yr,
+    s1: tonnes(T.s1),
+    s2: tonnes(T.s2_loc),
+    s3: tonnes(T.s3),
+    grand: tonnes(T.grand_loc),
+    when: new Date().toISOString(),
+  };
+  if (existing >= 0) {
+    if (confirm(`A snapshot for ${yr} already exists. Overwrite?`)) state.history[existing] = snap;
+    else return;
+  } else {
+    state.history.push(snap);
+  }
+  render();
+  alert(`Snapshot saved · ${yr} · ${fmt(snap.grand)} tCO₂e total.`);
+});
+
+/* ── Export JSON */
+$("#actExportJSON").addEventListener("click", () => {
+  const T = totals();
+  const payload = {
+    standard: "GHG Protocol Corporate Standard",
+    instrument: "The Carbon Ledger",
+    generated: new Date().toISOString(),
+    organisation: state.org,
+    inventory: {
+      scope1: state.s1,
+      scope2: state.s2,
+      scope3: state.s3,
+    },
+    totals_tCO2e: {
+      scope1: tonnes(T.s1),
+      scope1_breakdown: {
+        stationary: tonnes(T.s1_stat), mobile: tonnes(T.s1_mob),
+        fugitive: tonnes(T.s1_fug), process: tonnes(T.s1_proc),
+      },
+      scope2_location_based: tonnes(T.s2_loc),
+      scope2_market_based: tonnes(T.s2_mkt),
+      scope3: tonnes(T.s3),
+      scope3_by_category: Object.fromEntries(Object.entries(T.s3Cats).map(([k,v]) => [k, tonnes(v)])),
+      grand_total_location: tonnes(T.grand_loc),
+      grand_total_market: tonnes(T.grand_mkt),
+    },
+    history: state.history,
+  };
+  downloadFile(JSON.stringify(payload, null, 2), `carbon-ledger-${state.org.year}.json`, "application/json");
+});
+
+/* ── Export CSV */
+$("#actExportCSV").addEventListener("click", () => {
+  const lines = ["scope,category,description,activity,quantity,unit,factor_kgCO2e,emissions_tCO2e"];
+  state.s1.stationary.forEach(r => {
+    const f = STATIONARY.find(x=>x.id===r.fuelId);
+    if (!f) return;
+    lines.push(`1,Stationary,"${r.desc}","${f.name}",${r.qty},"${f.unit}",${f.kgCO2e},${tonnes((r.qty||0)*f.kgCO2e).toFixed(4)}`);
+  });
+  state.s1.mobile.forEach(r => {
+    const f = MOBILE.find(x=>x.id===r.fuelId);
+    if (!f) return;
+    lines.push(`1,Mobile,"${r.desc}","${f.name}",${r.qty},"${f.unit}",${f.kgCO2e},${tonnes((r.qty||0)*f.kgCO2e).toFixed(4)}`);
+  });
+  state.s1.fugitive.forEach(r => {
+    lines.push(`1,Fugitive,"${r.desc}","${r.refr}",${r.chargeKg},"kg",${GWP[r.refr]||0},${tonnes((r.chargeKg||0)*(GWP[r.refr]||0)).toFixed(4)}`);
+  });
+  state.s1.process.forEach(r => {
+    const p = PROCESS.find(x=>x.id===r.procId);
+    if (!p) return;
+    lines.push(`1,Process,"${r.desc}","${p.name}",${r.qty},"${p.unit}",${p.kgCO2e},${tonnes((r.qty||0)*p.kgCO2e).toFixed(4)}`);
+  });
+  state.s2.electricity.forEach(r => {
+    const ef = GRIDS[r.gridName] ?? 0.371;
+    lines.push(`2,Electricity (loc),"${r.desc}","${r.gridName}",${r.kwh},"kWh",${ef},${tonnes((r.kwh||0)*ef).toFixed(4)}`);
+  });
+  state.s2.thermal.forEach(r => {
+    const t = THERMAL.find(x=>x.id===r.thermalId);
+    if (!t) return;
+    lines.push(`2,Thermal,"${r.desc}","${t.name}",${r.qty},"${t.unit}",${t.kgCO2e},${tonnes((r.qty||0)*t.kgCO2e).toFixed(4)}`);
+  });
+  S3_CATS.forEach(cat => {
+    state.s3[cat.num].forEach(r => {
+      const em = tonnes(calcS3Row(r));
+      let act = "", qty = 0, unit = "", fac = 0;
+      if (r.kind === "spend")  { act = r.category; qty = r.spend; unit = "USD"; fac = SPEND[r.category] ?? 0.45; }
+      if (r.kind === "travel") { const t = TRAVEL.find(x=>x.id===r.travelId)||{}; act = t.name; qty = r.qty; unit = t.unit; fac = t.kgCO2e; }
+      if (r.kind === "waste")  { const w = WASTE.find(x=>x.id===r.wasteId)||{}; act = w.name; qty = r.qty; unit = w.unit; fac = w.kgCO2e; }
+      if (r.kind === "custom") { act = "Custom"; qty = r.qty; unit = r.unit||"unit"; fac = r.kgCO2ePerUnit||0; }
+      lines.push(`3,"Cat ${cat.num} · ${cat.name}","${r.desc||""}","${act}",${qty},"${unit}",${fac},${em.toFixed(4)}`);
+    });
+  });
+  downloadFile(lines.join("\n"), `carbon-ledger-${state.org.year}.csv`, "text/csv");
+});
+
+/* ── Report (HTML print-ready) */
+$("#actReport").addEventListener("click", () => {
+  const T = totals();
+  const win = window.open("", "_blank");
+  const total = tonnes(T.grand_loc);
+  const css = `
+    body { font-family: Georgia, serif; max-width: 880px; margin: 40px auto; padding: 0 40px; color: #1c1c17; line-height: 1.55; background: #f1eadc; }
+    h1 { font-size: 48px; line-height: 1; letter-spacing: -0.02em; margin-bottom: 6px; }
+    h2 { font-size: 22px; margin-top: 36px; border-bottom: 1px solid #1c1c1733; padding-bottom: 6px; }
+    h3 { font-size: 16px; margin-top: 24px; }
+    .meta { font-family: ui-monospace, monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.14em; color: #6b6755; border-top: 1px solid #1c1c17; border-bottom: 1px solid #1c1c17; padding: 6px 0; margin: 16px 0 26px; display: flex; justify-content: space-between; }
+    table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+    th, td { padding: 6px 8px; text-align: left; border-bottom: 1px solid #1c1c1722; font-size: 13px; }
+    th { font-family: ui-monospace, monospace; font-size: 10px; text-transform: uppercase; letter-spacing: 0.12em; color: #6b6755; }
+    td.num { text-align: right; font-family: ui-monospace, monospace; }
+    .big { font-size: 64px; font-style: italic; margin: 8px 0; line-height: 1; }
+    .footer { margin-top: 60px; padding-top: 12px; border-top: 1px solid #1c1c17; font-family: ui-monospace, monospace; font-size: 10px; text-transform: uppercase; letter-spacing: 0.14em; color: #6b6755; }
+    @media print { body { background: white; } }
+  `;
+  let html = `<!doctype html><html><head><title>${state.org.name} · GHG Inventory ${state.org.year}</title><style>${css}</style></head><body>`;
+  html += `<div class="meta"><span>The Carbon Ledger</span><span>Reporting Year ${state.org.year}</span><span>Generated ${new Date().toLocaleDateString()}</span></div>`;
+  html += `<h1>${state.org.name}</h1>`;
+  html += `<p style="font-style:italic; color:#3d3a30;">Greenhouse-gas inventory prepared in accordance with the GHG Protocol Corporate Standard.</p>`;
+
+  html += `<h2>1 · Executive Summary</h2>`;
+  html += `<div class="big">${fmt(total)} tCO₂e</div>`;
+  html += `<p style="color:#6b6755;">Location-based grand total · ${fmt(tonnes(T.grand_mkt))} tCO₂e market-based.</p>`;
+  html += `<table><thead><tr><th>Scope</th><th class="num">tCO₂e</th><th class="num">% of total</th></tr></thead><tbody>`;
+  [
+    ["Scope 1 — Direct emissions",      tonnes(T.s1)],
+    ["Scope 2 — Indirect energy (loc)", tonnes(T.s2_loc)],
+    ["Scope 3 — Value chain",           tonnes(T.s3)],
+  ].forEach(([n, v]) => html += `<tr><td>${n}</td><td class="num">${fmt(v)}</td><td class="num">${total?((100*v/total).toFixed(1)+"%"):"—"}</td></tr>`);
+  html += `<tr><td><b>Grand total</b></td><td class="num"><b>${fmt(total)}</b></td><td class="num"><b>100%</b></td></tr>`;
+  html += `</tbody></table>`;
+
+  html += `<h2>2 · Intensity Metrics</h2><table><tbody>`;
+  if (state.org.headcount) html += `<tr><td>Per employee (FTE)</td><td class="num">${fmt(total/state.org.headcount)} tCO₂e</td></tr>`;
+  if (state.org.revenue)   html += `<tr><td>Per million USD revenue</td><td class="num">${fmt(total/state.org.revenue)} tCO₂e</td></tr>`;
+  if (state.org.area)      html += `<tr><td>Per m² floor area</td><td class="num">${fmt(total*1000/state.org.area)} kgCO₂e</td></tr>`;
+  html += `</tbody></table>`;
+
+  html += `<h2>3 · Scope 1 Breakdown</h2><table><tbody>`;
+  html += `<tr><td>Stationary combustion</td><td class="num">${fmt(tonnes(T.s1_stat))} tCO₂e</td></tr>`;
+  html += `<tr><td>Mobile combustion</td><td class="num">${fmt(tonnes(T.s1_mob))} tCO₂e</td></tr>`;
+  html += `<tr><td>Fugitive emissions</td><td class="num">${fmt(tonnes(T.s1_fug))} tCO₂e</td></tr>`;
+  html += `<tr><td>Process emissions</td><td class="num">${fmt(tonnes(T.s1_proc))} tCO₂e</td></tr>`;
+  html += `</tbody></table>`;
+
+  html += `<h2>4 · Scope 3 by Category</h2><table><tbody>`;
+  S3_CATS.forEach(c => {
+    html += `<tr><td>Cat ${String(c.num).padStart(2,"0")} · ${c.name}</td><td class="num">${fmt(tonnes(T.s3Cats[c.num]||0))} tCO₂e</td></tr>`;
+  });
+  html += `</tbody></table>`;
+
+  html += `<h2>5 · Methodology</h2>`;
+  html += `<p>Boundary: Operational Control. Gases reported: CO₂, CH₄, N₂O, HFCs, PFCs, SF₆, NF₃ on an AR5 100-yr GWP basis. Activity-data sources documented in the underlying inventory file. Factors: US EPA Emission Factors for GHG Inventories (April 2024); DEFRA UK Conversion Factors 2024; IEA Emissions Factors 2023; eGRID 2022; US EEIO v2.0 for spend-based Scope 3.</p>`;
+
+  html += `<div class="footer">— The Carbon Ledger · per scientia, ad mensuram —</div>`;
+  html += `</body></html>`;
+  win.document.write(html);
+  win.document.close();
+});
+
+/* ── Industry templates */
+$("#actTemplate").addEventListener("click", () => {
+  const choice = prompt(
+    "Load industry template — choose one:\n\n" +
+    "1 · Tech / SaaS company (low Scope 1, electricity-heavy)\n" +
+    "2 · Manufacturing (balanced, process emissions)\n" +
+    "3 · Professional services (small office)\n" +
+    "4 · Retail / consumer goods (logistics + waste)\n" +
+    "5 · Healthcare facility\n\n" +
+    "Enter 1-5:", "1"
+  );
+  if (!choice) return;
+  const tpl = templates[choice];
+  if (!tpl) { alert("Unknown template."); return; }
+  if (!confirm("This will replace the current inventory. Proceed?")) return;
+  Object.assign(state.s1, tpl.s1);
+  Object.assign(state.s2, tpl.s2);
+  S3_CATS.forEach(c => state.s3[c.num] = (tpl.s3 && tpl.s3[c.num]) ? tpl.s3[c.num] : []);
+  Object.assign(state.org, tpl.org);
+  $("#orgName").value = state.org.name;
+  $("#orgSector").value = state.org.sector;
+  $("#orgHeadcount").value = state.org.headcount;
+  $("#orgRevenue").value = state.org.revenue;
+  $("#orgArea").value = state.org.area;
+  render();
+});
+
+/* Industry templates */
+const templates = {
+  "1": {  /* Tech / SaaS */
+    org: { name: "Helio Cloud, Inc.", sector: "Technology & Software", headcount: 420, revenue: 180, area: 6800 },
+    s1: {
+      stationary: [{ fuelId: "ng_therm", desc: "HQ heating", qty: 8400 }],
+      mobile: [{ fuelId: "gas_pass", desc: "Pool vehicles", qty: 1800 }],
+      fugitive: [{ refr: "R410A", desc: "Office HVAC refrigerant", chargeKg: 18 }],
+      process: [],
+    },
+    s2: {
+      electricity: [
+        { gridName: "  ↳ CAMX · California", desc: "HQ — San Francisco", kwh: 480_000, mbMarket: "0" },
+        { gridName: "United States — National Average", desc: "Data centre — Virginia", kwh: 2_400_000, mbMarket: "" },
+      ],
+      thermal: [],
+    },
+    s3: {
+      1: [
+        { kind:"spend", category:"IT & cloud services", desc:"Third-party cloud", spend: 4_800_000 },
+        { kind:"spend", category:"Professional services", desc:"Consulting & legal", spend: 1_200_000 },
+      ],
+      2: [{ kind:"spend", category:"Electronics", desc:"Laptops & equipment", spend: 380_000 }],
+      6: [
+        { kind:"travel", travelId:"air_lh_e", desc:"International business travel", qty: 2_400_000 },
+        { kind:"travel", travelId:"hotel_us", desc:"Hotel stays", qty: 1_400 },
+      ],
+      7: [{ kind:"travel", travelId:"car_avg", desc:"Employee commute", qty: 1_800_000 }],
+    },
+  },
+  "2": {  /* Manufacturing */
+    org: { name: "Meridian Castings Co.", sector: "Manufacturing", headcount: 1240, revenue: 380, area: 78000 },
+    s1: {
+      stationary: [
+        { fuelId: "ng_therm", desc: "Plant boilers", qty: 184_000 },
+        { fuelId: "do2", desc: "Backup generators", qty: 4400 },
+      ],
+      mobile: [
+        { fuelId: "die_hd", desc: "Logistics — heavy trucks", qty: 38_000 },
+        { fuelId: "gas_pass", desc: "Sales fleet", qty: 9400 },
+      ],
+      fugitive: [
+        { refr: "R410A", desc: "Plant HVAC", chargeKg: 142 },
+        { refr: "R404A", desc: "Process refrigeration", chargeKg: 64 },
+      ],
+      process: [{ procId: "steel_eaf", desc: "EAF steelmaking", qty: 18_500 }],
+    },
+    s2: {
+      electricity: [
+        { gridName: "  ↳ RFCW · Western PJM", desc: "Main plant", kwh: 24_000_000, mbMarket: "" },
+        { gridName: "  ↳ SRTV · Tennessee Valley", desc: "Plant B", kwh: 9_400_000, mbMarket: "" },
+      ],
+      thermal: [{ thermalId: "steam", desc: "District steam", qty: 11_800 }],
+    },
+    s3: {
+      1: [
+        { kind:"spend", category:"Metals & fabrication", desc:"Raw materials", spend: 42_000_000 },
+        { kind:"spend", category:"Chemicals", desc:"Industrial chemicals", spend: 6_400_000 },
+      ],
+      2: [{ kind:"spend", category:"Machinery", desc:"Capex — production line", spend: 8_200_000 }],
+      4: [{ kind:"spend", category:"Other purchased goods", desc:"Upstream transport", spend: 2_100_000 }],
+      5: [
+        { kind:"waste", wasteId:"landfill_mixed", desc:"General waste", qty: 480 },
+        { kind:"waste", wasteId:"recycle_metal", desc:"Scrap metal", qty: 1840 },
+      ],
+      6: [{ kind:"travel", travelId:"air_sh", desc:"Business travel", qty: 480_000 }],
+      7: [{ kind:"travel", travelId:"car_avg", desc:"Employee commute", qty: 6_400_000 }],
+      9: [{ kind:"spend", category:"Other purchased goods", desc:"Downstream transport", spend: 1_800_000 }],
+      11: [{ kind:"custom", desc:"Use-phase of sold products", qty: 18_500, kgCO2ePerUnit: 1200, unit: "tonnes Al-eq" }],
+      12: [{ kind:"waste", wasteId:"recycle_metal", desc:"Product end-of-life recycling", qty: 12_000 }],
+    },
+  },
+  "3": {  /* Professional services */
+    org: { name: "Aldermarsh Advisory LLP", sector: "Professional Services", headcount: 180, revenue: 62, area: 2400 },
+    s1: {
+      stationary: [{ fuelId: "ng_therm", desc: "Office heating", qty: 2200 }],
+      mobile: [],
+      fugitive: [{ refr: "R410A", desc: "Office HVAC", chargeKg: 4 }],
+      process: [],
+    },
+    s2: {
+      electricity: [{ gridName: "United Kingdom", desc: "London office", kwh: 184_000, mbMarket: "0" }],
+      thermal: [],
+    },
+    s3: {
+      1: [{ kind:"spend", category:"IT & cloud services", desc:"Cloud & SaaS", spend: 480_000 }],
+      6: [
+        { kind:"travel", travelId:"air_sh", desc:"Client travel · short-haul", qty: 1_240_000 },
+        { kind:"travel", travelId:"rail_nat", desc:"Domestic rail", qty: 380_000 },
+      ],
+      7: [{ kind:"travel", travelId:"rail_nat", desc:"Employee commute", qty: 920_000 }],
+    },
+  },
+  "4": {  /* Retail / consumer goods */
+    org: { name: "Bowman & Hale", sector: "Retail & Consumer", headcount: 2400, revenue: 540, area: 92000 },
+    s1: {
+      stationary: [{ fuelId: "ng_therm", desc: "Store & DC heating", qty: 84_000 }],
+      mobile: [{ fuelId: "die_hd", desc: "Last-mile delivery", qty: 28_000 }],
+      fugitive: [{ refr: "R404A", desc: "Refrigerated display cases", chargeKg: 320 }],
+      process: [],
+    },
+    s2: {
+      electricity: [
+        { gridName: "United States — National Average", desc: "Store network", kwh: 18_400_000, mbMarket: "" },
+        { gridName: "  ↳ RFCE · Eastern PJM", desc: "Distribution centres", kwh: 4_200_000, mbMarket: "" },
+      ],
+      thermal: [],
+    },
+    s3: {
+      1: [
+        { kind:"spend", category:"Textiles & apparel", desc:"Apparel goods", spend: 84_000_000 },
+        { kind:"spend", category:"Food & beverage", desc:"Grocery goods", spend: 32_000_000 },
+      ],
+      4: [{ kind:"spend", category:"Other purchased goods", desc:"Upstream freight", spend: 2_400_000 }],
+      5: [
+        { kind:"waste", wasteId:"landfill_mixed", desc:"Store waste", qty: 1840 },
+        { kind:"waste", wasteId:"recycle_mixed", desc:"Recycling programme", qty: 920 },
+      ],
+      6: [{ kind:"travel", travelId:"air_sh", desc:"Buyer travel", qty: 240_000 }],
+      7: [{ kind:"travel", travelId:"car_avg", desc:"Employee commute", qty: 14_000_000 }],
+      9: [{ kind:"spend", category:"Other purchased goods", desc:"Customer delivery", spend: 1_400_000 }],
+      11: [{ kind:"custom", desc:"Apparel use-phase (laundry)", qty: 18_000_000, kgCO2ePerUnit: 0.45, unit: "kg garments" }],
+      12: [{ kind:"waste", wasteId:"landfill_mixed", desc:"Product end-of-life", qty: 14_000 }],
+    },
+  },
+  "5": {  /* Healthcare */
+    org: { name: "St Calder Regional Hospital", sector: "Healthcare & Pharma", headcount: 3200, revenue: 410, area: 124000 },
+    s1: {
+      stationary: [{ fuelId: "ng_therm", desc: "Hospital heating & sterilisation", qty: 240_000 }],
+      mobile: [{ fuelId: "die_pass", desc: "Ambulance fleet", qty: 18_000 }],
+      fugitive: [
+        { refr: "R410A", desc: "Hospital HVAC", chargeKg: 240 },
+        { refr: "R134a", desc: "Medical refrigeration", chargeKg: 38 },
+      ],
+      process: [],
+    },
+    s2: {
+      electricity: [{ gridName: "  ↳ NEWE · New England", desc: "Main hospital campus", kwh: 32_000_000, mbMarket: "" }],
+      thermal: [{ thermalId: "steam", desc: "Sterilisation steam", qty: 14_800 }],
+    },
+    s3: {
+      1: [
+        { kind:"spend", category:"Chemicals", desc:"Pharmaceuticals", spend: 28_000_000 },
+        { kind:"spend", category:"Other purchased goods", desc:"Medical supplies", spend: 18_400_000 },
+      ],
+      5: [{ kind:"waste", wasteId:"incinerate_wte", desc:"Medical waste · WTE", qty: 480 }],
+      6: [{ kind:"travel", travelId:"air_sh", desc:"Clinician conferences", qty: 320_000 }],
+      7: [{ kind:"travel", travelId:"car_avg", desc:"Staff commute", qty: 18_400_000 }],
+    },
+  },
+};
+
+/* ── Reset */
+$("#actReset").addEventListener("click", () => {
+  if (!confirm("Reset the entire inventory? (Saved snapshots will be kept.)")) return;
+  state.s1 = { stationary: [], mobile: [], fugitive: [], process: [] };
+  state.s2 = { electricity: [], thermal: [] };
+  S3_CATS.forEach(c => state.s3[c.num] = []);
+  render();
+});
+
+/* ── Helpers */
+function downloadFile(content, filename, mime) {
+  const blob = new Blob([content], { type: mime });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 100);
+}
+
+/* ── Roman-numeral date */
+function setDate() {
+  const d = new Date();
+  const months = ["IAN","FEB","MAR","APR","MAI","IVN","IVL","AVG","SEP","OCT","NOV","DEC"];
+  const toRoman = n => {
+    const map = [["M",1000],["CM",900],["D",500],["CD",400],["C",100],["XC",90],["L",50],["XL",40],["X",10],["IX",9],["V",5],["IV",4],["I",1]];
+    let s = ""; for (const [r,v] of map) { while (n >= v) { s += r; n -= v; } } return s;
+  };
+  $("#todayDate").textContent = `${toRoman(d.getDate())} · ${months[d.getMonth()]} · ${toRoman(d.getFullYear())}`;
+}
+
+/* ── BOOT */
+setDate();
+render();
+
+</script>
+</body>
+</html>
